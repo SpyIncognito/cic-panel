@@ -1,0 +1,15 @@
+CIC (Combat Information Center)
+Copyright 2026 Spy Incognito Games
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components
+
+gridstack 14.1.0 (https://gridstackjs.com), Copyright (c) the gridstack.js authors, under the
+MIT License, is vendored unchanged in crates/cic-relay/static/vendor/gridstack, with its LICENSE
+and the SHA-256 of each file in VERSION (checked by the portal tests and
+tools/check-vendored-gridstack.sh).
+
+No other third-party source is vendored in this repository. The cic-relay binary is built from Rust
+crates fetched by Cargo (listed in Cargo.lock), each under its own permissive licence (MIT,
+Apache-2.0, ISC, BSD or similar; the allowed set is in deny.toml). fleet-proto comes from the
+Hardpoint repository, Copyright 2026 Spy Incognito Games, under the Apache License, Version 2.0.

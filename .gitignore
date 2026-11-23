@@ -1,0 +1,5 @@
+target/
+# Local runs: the relay's config, data and backups hold its identity key and member data.
+/cic-relay.toml
+/data/
+/backups/

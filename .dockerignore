@@ -1,0 +1,11 @@
+# Only the workspace manifests, .cargo, crates/ and assets/ are needed to build.
+target/
+.git/
+tools/
+*.md
+LICENSE
+NOTICE
+deny.toml
+/cic-relay.toml
+/data/
+/backups/

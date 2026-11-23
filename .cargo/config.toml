@@ -1,0 +1,4 @@
+# Fetch git dependencies with the git command line, so a git `url.<base>.insteadOf` mapping
+# applies (see README, "The fleet-proto dependency").
+[net]
+git-fetch-with-cli = true

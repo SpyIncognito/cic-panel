@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "structure": {
+        "event": { "id": "e-t3st", "name": "Test op", "state": "open" },
+        "admiral": "o2Hc1Yd0u7QWw3pZ0m9b8E4yQd3m1Q2R8c7S4t5U6vA",
+        "wings": [],
+        "groups": []
+      },
+      "description": "",
+      "startMs": 1795000000000,
+      "endMs": 1795010800000,
+      "autoJoin": true,
+      "codes": [],
+      "members": [],
+      "pending": [],
+      "bans": [],
+      "createdMs": 1795000000000,
+      "nextId": 0
+    }
+  ]
+}

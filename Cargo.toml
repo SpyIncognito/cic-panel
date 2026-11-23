@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/cic-relay"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Spy Incognito <spy.incognito.games@gmail.com>"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Password hashing is slow by design; unoptimised it makes the tests crawl.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

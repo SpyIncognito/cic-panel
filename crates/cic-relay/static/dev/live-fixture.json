@@ -1,0 +1,2353 @@
+{
+ "about": "Development fixture for the Live page: 30 made-up members, two Idris, two squadrons, two squads. Not real data.",
+ "event": {
+  "id": "demo",
+  "name": "Operation Nightfall",
+  "state": "open",
+  "startOffsetMs": -4500000,
+  "lengthHours": 3
+ },
+ "viewer": "u-demo01",
+ "picked": {
+  "u-demo29": "u2",
+  "u-demo30": "u12"
+ },
+ "structure": {
+  "event": {
+   "id": "demo",
+   "name": "Operation Nightfall",
+   "state": "open"
+  },
+  "admiral": "u-demo01",
+  "units": [
+   {
+    "id": "u1",
+    "kind": "fleet",
+    "name": "Battle Group Aegis",
+    "lead": [
+     "u-demo02"
+    ],
+    "seats": []
+   },
+   {
+    "id": "u4",
+    "kind": "wing",
+    "name": "Strike Wing",
+    "lead": [
+     "u-demo03"
+    ],
+    "seats": []
+   },
+   {
+    "id": "u11",
+    "kind": "ground",
+    "name": "Ground Force",
+    "lead": [
+     "u-demo04"
+    ],
+    "seats": []
+   },
+   {
+    "id": "u2",
+    "kind": "ship",
+    "name": "Idris Vigilant",
+    "parent": "u1",
+    "seats": [
+     {
+      "member": "u-demo07",
+      "role": "pilot"
+     },
+     {
+      "member": "u-demo08",
+      "role": "copilot"
+     },
+     {
+      "member": "u-demo09",
+      "role": "crew"
+     },
+     {
+      "member": "u-demo10",
+      "role": "crew"
+     },
+     {
+      "member": "u-demo11",
+      "role": "crew"
+     }
+    ],
+    "lead": [
+     "u-demo05"
+    ]
+   },
+   {
+    "id": "u3",
+    "kind": "ship",
+    "name": "Idris Resolute",
+    "parent": "u1",
+    "seats": [
+     {
+      "member": "u-demo12",
+      "role": "pilot"
+     },
+     {
+      "member": "u-demo13",
+      "role": "crew"
+     },
+     {
+      "member": "u-demo14",
+      "role": "crew"
+     },
+     {
+      "member": "u-demo15",
+      "role": "crew"
+     }
+    ],
+    "lead": [
+     "u-demo06"
+    ]
+   },
+   {
+    "id": "u5",
+    "kind": "squadron",
+    "name": "Viper Squadron",
+    "parent": "u4",
+    "seats": [],
+    "lead": [
+     "u-demo16"
+    ]
+   },
+   {
+    "id": "u8",
+    "kind": "squadron",
+    "name": "Raptor Squadron",
+    "parent": "u4",
+    "seats": [],
+    "lead": [
+     "u-demo17"
+    ]
+   },
+   {
+    "id": "u6",
+    "kind": "ship",
+    "name": "Viper 1",
+    "parent": "u5",
+    "seats": [
+     {
+      "member": "u-demo16",
+      "role": "pilot"
+     },
+     {
+      "member": "u-demo18",
+      "role": "copilot"
+     }
+    ]
+   },
+   {
+    "id": "u7",
+    "kind": "ship",
+    "name": "Viper 2",
+    "parent": "u5",
+    "seats": [
+     {
+      "member": "u-demo19",
+      "role": "pilot"
+     }
+    ]
+   },
+   {
+    "id": "u9",
+    "kind": "ship",
+    "name": "Raptor 1",
+    "parent": "u8",
+    "seats": [
+     {
+      "member": "u-demo17",
+      "role": "pilot"
+     }
+    ]
+   },
+   {
+    "id": "u10",
+    "kind": "ship",
+    "name": "Raptor 2",
+    "parent": "u8",
+    "seats": [
+     {
+      "member": "u-demo20",
+      "role": "pilot"
+     },
+     {
+      "member": "u-demo21",
+      "role": "copilot"
+     }
+    ]
+   },
+   {
+    "id": "u12",
+    "kind": "squad",
+    "name": "Alpha Squad",
+    "parent": "u11",
+    "seats": [
+     {
+      "member": "u-demo24",
+      "role": "soldier"
+     },
+     {
+      "member": "u-demo25",
+      "role": "soldier"
+     },
+     {
+      "member": "u-demo26",
+      "role": "soldier"
+     }
+    ],
+    "lead": [
+     "u-demo22"
+    ]
+   },
+   {
+    "id": "u13",
+    "kind": "squad",
+    "name": "Bravo Squad",
+    "parent": "u11",
+    "seats": [
+     {
+      "member": "u-demo27",
+      "role": "soldier"
+     },
+     {
+      "member": "u-demo28",
+      "role": "soldier"
+     }
+    ],
+    "lead": [
+     "u-demo23"
+    ]
+   }
+  ],
+  "unassigned": [
+   "u-demo29",
+   "u-demo30"
+  ]
+ },
+ "roster": [
+  {
+   "member": "u-demo01",
+   "handle": "Halberd",
+   "role": "admiral",
+   "connected": true
+  },
+  {
+   "member": "u-demo02",
+   "handle": "Corsair",
+   "role": "fleet_commander",
+   "unit": "u1",
+   "connected": true
+  },
+  {
+   "member": "u-demo03",
+   "handle": "Kestrel",
+   "role": "wing_commander",
+   "unit": "u4",
+   "connected": true
+  },
+  {
+   "member": "u-demo04",
+   "handle": "Ironside",
+   "role": "ground_commander",
+   "unit": "u11",
+   "connected": true
+  },
+  {
+   "member": "u-demo05",
+   "handle": "Bastion",
+   "role": "captain",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo06",
+   "handle": "Marrow",
+   "role": "captain",
+   "unit": "u3",
+   "connected": true
+  },
+  {
+   "member": "u-demo07",
+   "handle": "Talon",
+   "role": "pilot",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo08",
+   "handle": "Quill",
+   "role": "copilot",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo09",
+   "handle": "Rook",
+   "role": "crew",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo10",
+   "handle": "Ember",
+   "role": "crew",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo11",
+   "handle": "Sable",
+   "role": "crew",
+   "unit": "u2",
+   "connected": true
+  },
+  {
+   "member": "u-demo12",
+   "handle": "Drift",
+   "role": "pilot",
+   "unit": "u3",
+   "connected": true
+  },
+  {
+   "member": "u-demo13",
+   "handle": "Flint",
+   "role": "crew",
+   "unit": "u3",
+   "connected": true
+  },
+  {
+   "member": "u-demo14",
+   "handle": "Moth",
+   "role": "crew",
+   "unit": "u3",
+   "connected": true
+  },
+  {
+   "member": "u-demo15",
+   "handle": "Vesper",
+   "role": "crew",
+   "unit": "u3",
+   "connected": true
+  },
+  {
+   "member": "u-demo16",
+   "handle": "Jinx",
+   "role": "squadron_commander",
+   "unit": "u6",
+   "connected": true
+  },
+  {
+   "member": "u-demo17",
+   "handle": "Nomad",
+   "role": "squadron_commander",
+   "unit": "u9",
+   "connected": true
+  },
+  {
+   "member": "u-demo18",
+   "handle": "Wisp",
+   "role": "copilot",
+   "unit": "u6",
+   "connected": true
+  },
+  {
+   "member": "u-demo19",
+   "handle": "Blaze",
+   "role": "pilot",
+   "unit": "u7",
+   "connected": true
+  },
+  {
+   "member": "u-demo20",
+   "handle": "Cinder",
+   "role": "pilot",
+   "unit": "u10",
+   "connected": true
+  },
+  {
+   "member": "u-demo21",
+   "handle": "Gale",
+   "role": "copilot",
+   "unit": "u10",
+   "connected": false
+  },
+  {
+   "member": "u-demo22",
+   "handle": "Granite",
+   "role": "squad_commander",
+   "unit": "u12",
+   "connected": true
+  },
+  {
+   "member": "u-demo23",
+   "handle": "Thistle",
+   "role": "squad_commander",
+   "unit": "u13",
+   "connected": true
+  },
+  {
+   "member": "u-demo24",
+   "handle": "Briar",
+   "role": "soldier",
+   "unit": "u12",
+   "connected": true
+  },
+  {
+   "member": "u-demo25",
+   "handle": "Cobalt",
+   "role": "soldier",
+   "unit": "u12",
+   "connected": true
+  },
+  {
+   "member": "u-demo26",
+   "handle": "Dune",
+   "role": "soldier",
+   "unit": "u12",
+   "connected": true
+  },
+  {
+   "member": "u-demo27",
+   "handle": "Echo",
+   "role": "soldier",
+   "unit": "u13",
+   "connected": true
+  },
+  {
+   "member": "u-demo28",
+   "handle": "Fable",
+   "role": "soldier",
+   "unit": "u13",
+   "connected": true
+  },
+  {
+   "member": "u-demo29",
+   "handle": "Wanderer",
+   "connected": true
+  },
+  {
+   "member": "u-demo30",
+   "handle": "Latecomer",
+   "connected": false
+  }
+ ],
+ "cards": [
+  {
+   "schema": 1,
+   "member": "u-demo01",
+   "handle": "Halberd",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Carrack Meridian",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "NAV",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "90%",
+     "tone": "ok",
+     "fraction": 0.9
+    },
+    "ship.hull": {
+     "text": "95%",
+     "tone": "ok",
+     "fraction": 0.95
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 1500,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo02",
+   "handle": "Corsair",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": true
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "90%",
+     "tone": "ok",
+     "fraction": 0.9
+    },
+    "ship.hull": {
+     "text": "95%",
+     "tone": "ok",
+     "fraction": 0.95
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Command",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    },
+    "detail.shield_faces": {
+     "text": "F 90 / B 70 / L 85 / R 80",
+     "tone": "ok",
+     "items": [
+      {
+       "label": "Front",
+       "text": "90%",
+       "tone": "ok",
+       "fraction": 0.9
+      },
+      {
+       "label": "Back",
+       "text": "70%",
+       "tone": "ok",
+       "fraction": 0.7
+      },
+      {
+       "label": "Left",
+       "text": "85%",
+       "tone": "ok",
+       "fraction": 0.85
+      },
+      {
+       "label": "Right",
+       "text": "80%",
+       "tone": "ok",
+       "fraction": 0.8
+      }
+     ]
+    },
+    "detail.power": {
+     "text": "Weapons 4, Shields 3, Engines 3",
+     "tone": "info"
+    },
+    "detail.speed": {
+     "text": "212 m/s",
+     "tone": "info"
+    },
+    "detail.altitude": {
+     "text": "\u2014",
+     "tone": "unknown"
+    }
+   },
+   "status": "UP",
+   "ageMs": 900,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo03",
+   "handle": "Kestrel",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Hornet Kestrel",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "90%",
+     "tone": "ok",
+     "fraction": 0.9
+    },
+    "ship.hull": {
+     "text": "71%",
+     "tone": "ok",
+     "fraction": 0.71
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 1200,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo04",
+   "handle": "Ironside",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 3000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo05",
+   "handle": "Bastion",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": true
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Captain",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    },
+    "detail.shield_faces": {
+     "text": "F 90 / B 70 / L 85 / R 80",
+     "tone": "ok",
+     "items": [
+      {
+       "label": "Front",
+       "text": "90%",
+       "tone": "ok",
+       "fraction": 0.9
+      },
+      {
+       "label": "Back",
+       "text": "70%",
+       "tone": "ok",
+       "fraction": 0.7
+      },
+      {
+       "label": "Left",
+       "text": "85%",
+       "tone": "ok",
+       "fraction": 0.85
+      },
+      {
+       "label": "Right",
+       "text": "80%",
+       "tone": "ok",
+       "fraction": 0.8
+      }
+     ]
+    },
+    "detail.power": {
+     "text": "Weapons 4, Shields 3, Engines 3",
+     "tone": "info"
+    },
+    "detail.speed": {
+     "text": "212 m/s",
+     "tone": "info"
+    },
+    "detail.altitude": {
+     "text": "\u2014",
+     "tone": "unknown"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo06",
+   "handle": "Marrow",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": true
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Captain",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    },
+    "detail.shield_faces": {
+     "text": "F 90 / B 70 / L 85 / R 80",
+     "tone": "ok",
+     "items": [
+      {
+       "label": "Front",
+       "text": "90%",
+       "tone": "ok",
+       "fraction": 0.9
+      },
+      {
+       "label": "Back",
+       "text": "70%",
+       "tone": "ok",
+       "fraction": 0.7
+      },
+      {
+       "label": "Left",
+       "text": "85%",
+       "tone": "ok",
+       "fraction": 0.85
+      },
+      {
+       "label": "Right",
+       "text": "80%",
+       "tone": "ok",
+       "fraction": 0.8
+      }
+     ]
+    },
+    "detail.power": {
+     "text": "Weapons 4, Shields 3, Engines 3",
+     "tone": "info"
+    },
+    "detail.speed": {
+     "text": "212 m/s",
+     "tone": "info"
+    },
+    "detail.altitude": {
+     "text": "\u2014",
+     "tone": "unknown"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo07",
+   "handle": "Talon",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo08",
+   "handle": "Quill",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo09",
+   "handle": "Rook",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Medic",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "12%",
+     "tone": "bad",
+     "fraction": 0.12
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "DOWNED",
+   "ageMs": 2000,
+   "state": "DOWNED"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo10",
+   "handle": "Ember",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Turret",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo11",
+   "handle": "Sable",
+   "sharing": {
+    "ship": true,
+    "character": false,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Engineer",
+     "tone": "info"
+    }
+   },
+   "status": "UNKNOWN",
+   "ageMs": 2000
+  },
+  {
+   "schema": 1,
+   "member": "u-demo12",
+   "handle": "Drift",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "0%",
+     "tone": "bad",
+     "fraction": 0
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "DEAD",
+   "ageMs": 2000,
+   "state": "DEAD"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo13",
+   "handle": "Flint",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Turret",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo14",
+   "handle": "Moth",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Turret",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "RESPAWNED",
+   "ageMs": 2000,
+   "state": "RESPAWNED"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo15",
+   "handle": "Vesper",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.crew_role": {
+     "text": "Turret",
+     "tone": "info"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "OFFLINE",
+   "ageMs": 41000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo16",
+   "handle": "Jinx",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": true
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Viper 1",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "55%",
+     "tone": "ok",
+     "fraction": 0.55
+    },
+    "ship.hull": {
+     "text": "60%",
+     "tone": "ok",
+     "fraction": 0.6
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    },
+    "detail.shield_faces": {
+     "text": "F 90 / B 70 / L 85 / R 80",
+     "tone": "ok",
+     "items": [
+      {
+       "label": "Front",
+       "text": "90%",
+       "tone": "ok",
+       "fraction": 0.9
+      },
+      {
+       "label": "Back",
+       "text": "70%",
+       "tone": "ok",
+       "fraction": 0.7
+      },
+      {
+       "label": "Left",
+       "text": "85%",
+       "tone": "ok",
+       "fraction": 0.85
+      },
+      {
+       "label": "Right",
+       "text": "80%",
+       "tone": "ok",
+       "fraction": 0.8
+      }
+     ]
+    },
+    "detail.power": {
+     "text": "Weapons 4, Shields 3, Engines 3",
+     "tone": "info"
+    },
+    "detail.speed": {
+     "text": "212 m/s",
+     "tone": "info"
+    },
+    "detail.altitude": {
+     "text": "\u2014",
+     "tone": "unknown"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo18",
+   "handle": "Wisp",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Viper 1",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "55%",
+     "tone": "ok",
+     "fraction": 0.55
+    },
+    "ship.hull": {
+     "text": "60%",
+     "tone": "ok",
+     "fraction": 0.6
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo19",
+   "handle": "Blaze",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Viper 2",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "20%",
+     "tone": "bad",
+     "fraction": 0.2
+    },
+    "ship.hull": {
+     "text": "18%",
+     "tone": "bad",
+     "fraction": 0.18
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "3",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "12%",
+     "tone": "bad",
+     "fraction": 0.12
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "DOWNED",
+   "ageMs": 2000,
+   "state": "DOWNED"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo17",
+   "handle": "Nomad",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Raptor 1",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "90%",
+     "tone": "ok",
+     "fraction": 0.9
+    },
+    "ship.hull": {
+     "text": "95%",
+     "tone": "ok",
+     "fraction": 0.95
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "35%",
+     "tone": "warn",
+     "fraction": 0.35
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo20",
+   "handle": "Cinder",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Raptor 2",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "90%",
+     "tone": "ok",
+     "fraction": 0.9
+    },
+    "ship.hull": {
+     "text": "95%",
+     "tone": "ok",
+     "fraction": 0.95
+    },
+    "ship.fuel": {
+     "text": "22%",
+     "tone": "bad",
+     "fraction": 0.22
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "None",
+     "tone": "ok"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "Seated",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo22",
+   "handle": "Granite",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "77%",
+     "tone": "ok",
+     "fraction": 0.77
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo24",
+   "handle": "Briar",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo25",
+   "handle": "Cobalt",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "8%",
+     "tone": "bad",
+     "fraction": 0.08
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "DOWNED",
+   "ageMs": 2000,
+   "state": "DOWNED"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo26",
+   "handle": "Dune",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo23",
+   "handle": "Thistle",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo27",
+   "handle": "Echo",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "0%",
+     "tone": "bad",
+     "fraction": 0
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "DEAD",
+   "ageMs": 2000,
+   "state": "DEAD"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo28",
+   "handle": "Fable",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "20%",
+     "tone": "bad",
+     "fraction": 0.2
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 2000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "u-demo29",
+   "handle": "Wanderer",
+   "sharing": {
+    "ship": true,
+    "character": true,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "ship.mode": {
+     "text": "\u2014",
+     "tone": "unknown"
+    },
+    "char.health": {
+     "text": "92%",
+     "tone": "ok",
+     "fraction": 0.92
+    },
+    "char.oxygen": {
+     "text": "88%",
+     "tone": "ok",
+     "fraction": 0.88
+    },
+    "char.activity": {
+     "text": "On foot",
+     "tone": "info"
+    }
+   },
+   "status": "UP",
+   "ageMs": 5000,
+   "state": "UP"
+  },
+  {
+   "schema": 1,
+   "member": "ship:u2",
+   "handle": "Idris Vigilant",
+   "sharing": {
+    "ship": true,
+    "character": false,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Vigilant",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "64%",
+     "tone": "ok",
+     "fraction": 0.64
+    },
+    "ship.hull": {
+     "text": "81%",
+     "tone": "ok",
+     "fraction": 0.81
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "2",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.class": {
+     "text": "Aegis Idris-M",
+     "tone": "info"
+    }
+   },
+   "source": {
+    "kind": "pilot",
+    "member": "u-demo07",
+    "handle": "Talon",
+    "role": "pilot",
+    "ageMs": 2000
+   },
+   "sourceLabel": "via Talon (Pilot)",
+   "status": "UP",
+   "ageMs": 2000
+  },
+  {
+   "schema": 1,
+   "member": "ship:u3",
+   "handle": "Idris Resolute",
+   "sharing": {
+    "ship": true,
+    "character": false,
+    "detail": false
+   },
+   "fields": {
+    "ship.name": {
+     "text": "Idris Resolute",
+     "tone": "info"
+    },
+    "ship.mode": {
+     "text": "SCM",
+     "tone": "info"
+    },
+    "ship.shields": {
+     "text": "31%",
+     "tone": "warn",
+     "fraction": 0.31
+    },
+    "ship.hull": {
+     "text": "42%",
+     "tone": "warn",
+     "fraction": 0.42
+    },
+    "ship.fuel": {
+     "text": "70%",
+     "tone": "ok",
+     "fraction": 0.7
+    },
+    "ship.quantum": {
+     "text": "80%",
+     "tone": "ok",
+     "fraction": 0.8
+    },
+    "ship.cautions": {
+     "text": "4",
+     "tone": "warn"
+    },
+    "ship.weapons": {
+     "text": "Ready",
+     "tone": "ok"
+    },
+    "ship.class": {
+     "text": "Aegis Idris-M",
+     "tone": "info"
+    }
+   },
+   "source": {
+    "kind": "standing_in",
+    "member": "u-demo06",
+    "handle": "Marrow",
+    "role": "pilot",
+    "ageMs": 2000
+   },
+   "sourceLabel": "via Marrow, standing in",
+   "status": "UP",
+   "ageMs": 2000
+  }
+ ],
+ "script": [
+  {
+   "afterMs": 600,
+   "member": "u-demo08",
+   "state": "DOWNED",
+   "fields": {
+    "char.health": {
+     "text": "9%",
+     "tone": "bad",
+     "fraction": 0.09
+    }
+   }
+  },
+  {
+   "afterMs": 1200,
+   "member": "u-demo25",
+   "state": "DEAD",
+   "fields": {
+    "char.health": {
+     "text": "0%",
+     "tone": "bad",
+     "fraction": 0
+    }
+   }
+  },
+  {
+   "afterMs": 1800,
+   "member": "u-demo14",
+   "state": "UP"
+  }
+ ]
+}

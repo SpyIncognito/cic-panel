@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "admins": [
+    {
+      "id": "a-k7qm",
+      "username": "ops",
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$ZULV083+afM7jUkmPApvhA$K2mZh7D57ryNnZNSbkux7DxarzeZr2QUquP1whznO2s",
+      "createdMs": 1795000000000,
+      "time": {
+        "timeZone": "America/Denver",
+        "clock": "12h"
+      }
+    },
+    {
+      "id": "a-2hxp",
+      "username": "deputy",
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$ZULV083+afM7jUkmPApvhA$K2mZh7D57ryNnZNSbkux7DxarzeZr2QUquP1whznO2s",
+      "createdMs": 1795000100000
+    }
+  ],
+  "invites": [
+    {
+      "digest": "x2RzS0sU1jXdC2r8q7mJ1kq4sW9a0b1c2d3e4f5g6h7",
+      "invitedBy": "a-k7qm",
+      "createdMs": 1795000200000,
+      "expiresMs": 1795086600000
+    }
+  ]
+}
