@@ -4,6 +4,14 @@
 
 Plan your org's Star Citizen events ahead, then see the whole fleet live on the night.
 
+**The problem:** a fleet needs one place to see who is where, live, and orgs do not want to hand
+that to a central service. **The solution:** CIC is that place, hosted by the org itself. Plan an
+event and its units in the portal ([Events and units](docs/wiki/Events-and-units.md)), reuse it
+as a template or let it repeat, or keep an always-on event for whoever is flying; members connect
+Hardpoint ([Members](docs/wiki/Members.md)) and everyone sees their part of the fleet live
+([Live board](docs/wiki/Live-board.md)). Run it on your own host
+([Hosting and deployment](docs/wiki/Hosting-and-deployment.md)).
+
 ## Contents
 
 The user guide (wiki):
@@ -11,9 +19,10 @@ The user guide (wiki):
 - [Home](docs/wiki/Home.md): what CIC is, who does what, and the flow in short.
 - [Hosting and deployment](docs/wiki/Hosting-and-deployment.md): where to host, the container,
   environment variables, TLS, the proxy, data, backups and upgrades.
-- [Admins](docs/wiki/Admins.md): the first admin, accounts, resets and the sign-up code.
-- [Events and units](docs/wiki/Events-and-units.md): events, codes, the unit tree, roles and
-  seating.
+- [Admins](docs/wiki/Admins.md): the first admin, accounts, resets, the sign-up code and the
+  Templates page.
+- [Events and units](docs/wiki/Events-and-units.md): events, always-on events, templates,
+  repeating events, codes, the unit tree, roles and seating.
 - [Members](docs/wiki/Members.md): signing up and connecting Hardpoint.
 - [Live board](docs/wiki/Live-board.md): views by rank, nested unit grids, layouts.
 - [Security and data](docs/wiki/Security.md) and the [FAQ](docs/wiki/FAQ.md).
@@ -54,12 +63,12 @@ or dead. Members who are not at the game PC can watch on the portal's Live board
 Why it matters to an org:
 
 - **Plan once, fly ready.** Units, roles and seats are set before anyone launches, so the event
-  starts organised.
+  starts organised. Save an event as a template, or let it repeat every week.
 - **Each rank sees its part.** Cards go only where the unit tree says. A server admin with no
   role in the event sees none of them.
 - **Players keep control of their data.** A card carries only the fields the player chose in
   Hardpoint. CIC keeps cards in memory only and never writes them, and deletes event data 7 days
-  after the event ends.
+  after the event ends. An always-on event has no end and stays until an admin deletes it.
 - **Host it where you like.** One Linux program or container, on your own hardware, a VPS or a
   VM.
 

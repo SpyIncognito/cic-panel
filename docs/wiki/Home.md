@@ -2,6 +2,14 @@
 
 Plan your org's Star Citizen events ahead, then see the whole fleet live on the night.
 
+**The problem:** a fleet needs one place to see who is where, live, and orgs do not want to hand
+that to a central service. **The solution:** CIC is that place, hosted by the org itself. Plan an
+event and its units in the portal ([Events and units](Events-and-units.md)), reuse it as a
+template or let it repeat, or keep an always-on event for whoever is flying; members connect
+Hardpoint ([Members](Members.md)) and everyone sees their part of the fleet live
+([Live board](Live-board.md)). The operator runs it on the org's own host
+([Hosting and deployment](Hosting-and-deployment.md)).
+
 CIC is a fleet server for Star Citizen orgs whose members fly with
 [Hardpoint](#how-it-fits-with-hardpoint). It exists so an org can organise an event before it
 starts, and so every member gets the right view of the fleet while it runs. It has two parts:
@@ -26,12 +34,13 @@ cards in a browser, for members who want to watch without Hardpoint.
 
 Why orgs run it:
 
-- **Plan once, fly ready.** Units, roles and seats are set before anyone launches.
+- **Plan once, fly ready.** Units, roles and seats are set before anyone launches. Save an
+  event as a template, or let it repeat every week.
 - **Each rank sees its part.** Cards go only where the unit tree says; a server admin with no
   role in the event sees none of them.
 - **Players keep control of their data.** A card carries only the fields the player chose in
   Hardpoint. Cards are kept in memory only and never written, and event data is deleted 7 days
-  after the event ends.
+  after the event ends. An always-on event has no end and stays until an admin deletes it.
 - **Host it where you like.** One Linux program or container, on your own hardware, a VPS or a
   VM.
 
@@ -40,7 +49,7 @@ Why orgs run it:
 | Who | What they do | Page |
 |---|---|---|
 | The operator | Runs the server: container, ports, TLS, backups, upgrades | [Hosting and deployment](Hosting-and-deployment.md) |
-| Admins | Accounts, sign-up codes, events, the server page | [Admins](Admins.md) |
+| Admins | Accounts, sign-up codes, events, templates, the server page | [Admins](Admins.md) |
 | The admiral (per event) | Builds the event's units, seats members, gives roles, runs the event | [Events and units](Events-and-units.md) |
 | Commanders and leads | Seat and move members within their own unit | [Events and units](Events-and-units.md) |
 | Members | Sign up, pick a unit, connect Hardpoint on the day | [Members](Members.md) |
@@ -59,7 +68,8 @@ Also: [Security and data](Security.md), the [FAQ](FAQ.md), [Coming soon](Coming-
    seats.
 6. On event day each member makes a connection code on their Account page and pastes it into
    Hardpoint. Their cards flow to whoever may see them.
-7. Seven days after the event ends, its data is deleted.
+7. Seven days after the event ends, its data is deleted. A repeating event has made its next
+   occurrence by then; an always-on event never ends.
 
 ## How it fits with Hardpoint
 
