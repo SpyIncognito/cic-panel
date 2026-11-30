@@ -29,6 +29,11 @@ impl Clock {
     pub fn advance(&self, ms: i64) {
         self.offset_ms.fetch_add(ms, Ordering::Relaxed);
     }
+
+    /// Puts this clock at `at_ms`, for tests whose data carry fixed dates.
+    pub fn set(&self, at_ms: i64) {
+        self.offset_ms.store(at_ms.saturating_sub(now_ms()), Ordering::Relaxed);
+    }
 }
 
 fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {

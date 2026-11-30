@@ -504,15 +504,32 @@ async fn the_backup_button_writes_a_backup() {
 }
 
 #[tokio::test]
+async fn the_keep_period_comes_from_the_config() {
+    let server = start_with("ended_event_days = 2\n").await;
+    let mut admin = first_admin(&server, "ops").await;
+    let id = new_event(&mut admin, "Op", true).await;
+    let end = server.relay.events().get(&id).unwrap().end_ms();
+    server.relay.clock.set(end + 2 * cic_relay::clock::DAY_MS - 60_000);
+    assert!(server.relay.clear_ended().is_empty());
+    let page = admin.get(&format!("/events/{id}")).await;
+    assert!(page.body.contains("data is deleted 2 days after the end"), "{}", page.body);
+    server.relay.clock.advance(120_000);
+    assert_eq!(server.relay.clear_ended(), std::slice::from_ref(&id));
+}
+
+#[tokio::test]
 async fn ended_events_are_cleared_after_seven_days() {
     let server = start().await;
     let mut admin = first_admin(&server, "ops").await;
     let id = new_event(&mut admin, "Op", true).await;
+    // The event has a fixed date, so the clock is put just after its end, whatever today is.
+    let end = server.relay.events().get(&id).unwrap().end_ms();
+    server.relay.clock.set(end + 3_600_000);
     assert!(server.relay.clear_ended().is_empty());
     server
         .relay
         .clock
-        .advance(cic_relay::events::KEEP_AFTER_END_MS + 3_600_000);
+        .advance(cic_relay::events::KEEP_AFTER_END_MS);
     assert_eq!(server.relay.clear_ended(), std::slice::from_ref(&id));
     assert!(server.relay.events().get(&id).is_none());
     let saved = std::fs::read_to_string(server.dir.path().join("data/events.json")).unwrap();

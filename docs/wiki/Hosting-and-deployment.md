@@ -69,6 +69,7 @@ empty variable counts as unset, and every value is checked as it would be in the
 | `CIC_MAX_ACCOUNTS` | `1000` | The most accounts the CIC holds; sign-up with a code stops there (admins can still add users) |
 | `CIC_SIGNUPS_PER_HOUR` | `50` | New accounts one address may sign up in an hour (1 to 1000). Lower it on a public host, so a leaked code fills the CIC more slowly |
 | `CIC_LIVE_STREAMS` | `200` | Live board streams open at once over all accounts (1 to 10000) |
+| `CIC_ENDED_EVENT_DAYS` | `7` | Days an event is kept after it ends; then it and all its data are deleted (1 to 365) |
 | `CIC_BEHIND_TLS_PROXY` | unset (false) | `true` when the portal is reached through a proxy that terminates TLS |
 | `CIC_TRUSTED_PROXY` | unset | The proxy's address, or a network (`address/prefix`), whose forwarded headers are believed |
 | `CIC_TLS_CERT`, `CIC_TLS_KEY` | unset | A certificate and key for the fleet port, as paths in the container (both or neither) |

@@ -1081,6 +1081,7 @@ async fn event_page(s: Signed, Path(id): Path<String>, Query(q): Query<Fields>) 
             connected: &connected,
             now_ms: now,
             times: s.times(),
+            keep_days: s.relay().config.ended_event_days,
             kicked: kick_prompt(&s, event, &auth.file, &q),
         });
         (title, body)

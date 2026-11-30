@@ -50,7 +50,7 @@ held in memory only and never written. Licence: Apache 2.0, Copyright 2026 Spy I
 
 Config file: `--config <file>`, else `$CIC_RELAY_CONFIG`, else `./cic-relay.toml`. Keys:
 `server_name`, `hostname`, `fleet_listen`, `admin_listen`, `data_dir`, `backup_dir`,
-`invite_port`, `max_accounts`, `signups_per_hour`, `live_streams`, `portal_url`, `[tls]` `cert`
+`invite_port`, `max_accounts`, `signups_per_hour`, `live_streams`, `ended_event_days`, `portal_url`, `[tls]` `cert`
 and `key`, `[admin]` `behind_tls_proxy` and `trusted_proxy`. Unknown keys are refused.
 
 ## Environment variables
@@ -71,6 +71,7 @@ Full table: [Hosting and deployment](Hosting-and-deployment.md#environment-varia
 | `CIC_MAX_ACCOUNTS` | `1000` | |
 | `CIC_SIGNUPS_PER_HOUR` | `50` | 1 to 1000 |
 | `CIC_LIVE_STREAMS` | `200` | 1 to 10000 |
+| `CIC_ENDED_EVENT_DAYS` | `7` | 1 to 365 |
 | `CIC_BEHIND_TLS_PROXY` | false | `true`/`false` or `1`/`0` |
 | `CIC_TRUSTED_PROXY` | unset | Address or network; no host bits, not `/0` |
 | `CIC_TLS_CERT`, `CIC_TLS_KEY` | unset | Both or neither |
@@ -105,7 +106,7 @@ Full table: [Hosting and deployment](Hosting-and-deployment.md#environment-varia
 
 `backup_dir` (`/backups`): `cic-backup-<UTC time>.json`, a copy of every JSON data file. Sessions,
 the setup code and live cards are in memory only. Event data is deleted 7 days after the event's
-end.
+end (`ended_event_days`).
 
 ## APIs and protocols
 

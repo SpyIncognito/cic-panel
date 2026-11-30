@@ -21,8 +21,8 @@ Not kept:
 - **Connection codes** are stored only as a hash, and spent on first use.
 - **Sessions and the first-admin setup code** live in memory only. A restart signs everyone out.
 
-**Event data is deleted 7 days after the event ends** (its start plus its length), checked at
-start and every hour.
+**Event data is deleted 7 days after the event ends** (its start plus its length; the host can
+set 1 to 365 days with `CIC_ENDED_EVENT_DAYS`), checked at start and every hour.
 
 Even the cards only carry what each player chose to send. That choice is made in Hardpoint,
 field by field, before anything leaves the player's PC, so CIC never receives a field the player

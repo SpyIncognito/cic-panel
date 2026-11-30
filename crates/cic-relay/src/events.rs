@@ -24,6 +24,7 @@ use crate::token;
 pub const EVENTS_FILE: &str = "events.json";
 pub const SCHEMA_VERSION: u32 = 2;
 /// Event data is deleted this long after the event ends.
+/// How long an ended event is kept by default; `ended_event_days` in the config changes it.
 pub const KEEP_AFTER_END_MS: i64 = 7 * DAY_MS;
 pub const MAX_DESCRIPTION: usize = 500;
 /// fleet-proto's cap, so every event can go over the wire.
@@ -1249,16 +1250,15 @@ impl EventsFile {
         }
     }
 
-    /// Deletes every event that ended more than [`KEEP_AFTER_END_MS`] ago; returns their ids.
-    pub fn clear_ended(&mut self, now_ms: i64) -> Vec<String> {
+    /// Deletes every event that ended `keep_ms` or more ago; returns their ids.
+    pub fn clear_ended(&mut self, now_ms: i64, keep_ms: i64) -> Vec<String> {
         let gone: Vec<String> = self
             .events
             .iter()
-            .filter(|e| now_ms - e.end_ms() >= KEEP_AFTER_END_MS)
+            .filter(|e| now_ms - e.end_ms() >= keep_ms)
             .map(|e| e.id.clone())
             .collect();
-        self.events
-            .retain(|e| now_ms - e.end_ms() < KEEP_AFTER_END_MS);
+        self.events.retain(|e| now_ms - e.end_ms() < keep_ms);
         gone
     }
 
@@ -1822,8 +1822,8 @@ mod tests {
         let mut f = EventsFile::default();
         let id = f.create(&details(), 0).unwrap();
         let end = 3 * HOUR_MS;
-        assert!(f.clear_ended(end + KEEP_AFTER_END_MS - 1).is_empty());
-        assert_eq!(f.clear_ended(end + KEEP_AFTER_END_MS), [id]);
+        assert!(f.clear_ended(end + KEEP_AFTER_END_MS - 1, KEEP_AFTER_END_MS).is_empty());
+        assert_eq!(f.clear_ended(end + KEEP_AFTER_END_MS, KEEP_AFTER_END_MS), [id]);
         assert!(f.events.is_empty());
     }
 

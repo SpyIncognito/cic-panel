@@ -1119,14 +1119,16 @@ impl Relay {
         }
     }
 
-    /// Deletes the events that ended more than seven days ago, with all their data.
+    /// Deletes the events that ended `ended_event_days` or more ago, with all their data.
     pub fn clear_ended(&self) -> Vec<String> {
         let now = self.now_ms();
+        let days = self.config.ended_event_days;
+        let keep = i64::from(days) * crate::clock::DAY_MS;
         let gone = self
-            .update_events(|file| Ok(file.clear_ended(now)))
+            .update_events(|file| Ok(file.clear_ended(now, keep)))
             .unwrap_or_default();
         if !gone.is_empty() {
-            tracing::info!("cleared {} events that ended over 7 days ago", gone.len());
+            tracing::info!("cleared {} events that ended {days} or more days ago", gone.len());
         }
         gone
     }

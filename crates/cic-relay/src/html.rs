@@ -601,6 +601,8 @@ pub struct EventView<'a> {
     pub connected: &'a HashSet<String>,
     pub now_ms: i64,
     pub times: Times,
+    /// Days the event is kept after its end.
+    pub keep_days: u32,
     /// Set just after a kick, for whoever runs the event.
     pub kicked: Option<KickPrompt<'a>>,
 }
@@ -1331,7 +1333,7 @@ pub fn event(v: &EventView) -> String {
         String::new()
     };
     let head = format!(
-        r#"<div class="pagehead">{crumb}<h1>{name} {state} {listed}</h1><p class="muted">{desc}</p><p class="muted small">{start}, {end} &middot; {n} signed up &middot; data is deleted 7 days after the end</p><div class="actions">{live}{state_actions}</div></div>"#,
+        r#"<div class="pagehead">{crumb}<h1>{name} {state} {listed}</h1><p class="muted">{desc}</p><p class="muted small">{start}, {end} &middot; {n} signed up &middot; data is deleted {keep} days after the end</p><div class="actions">{live}{state_actions}</div></div>"#,
         name = esc(&e.name),
         state = state_badge(e.state),
         listed = listed_badge(e.listed),
@@ -1339,6 +1341,7 @@ pub fn event(v: &EventView) -> String {
         start = t.when(e.start_ms),
         end = t.ends(e.start_ms, e.end_ms()),
         n = e.members.len(),
+        keep = v.keep_days,
     );
     if power == Power::None {
         return format!("{head}{}", sign_up_panel(v));

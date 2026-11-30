@@ -32,6 +32,8 @@ struct RawConfig {
     #[serde(default)]
     live_streams: Option<u32>,
     #[serde(default)]
+    ended_event_days: Option<u32>,
+    #[serde(default)]
     portal_url: Option<String>,
     #[serde(default)]
     tls: Option<RawTls>,
@@ -106,6 +108,12 @@ const ENV_KEYS: &[EnvKey] = &[
         Kind::Count,
     ),
     env_key("CIC_LIVE_STREAMS", "live_streams", false, Kind::Count),
+    env_key(
+        "CIC_ENDED_EVENT_DAYS",
+        "ended_event_days",
+        false,
+        Kind::Count,
+    ),
     env_key("CIC_PORTAL_URL", "portal_url", false, Kind::Text),
     env_key("CIC_FLEET_LISTEN", "fleet_listen", true, Kind::Text),
     env_key("CIC_ADMIN_LISTEN", "admin_listen", true, Kind::Text),
@@ -280,6 +288,8 @@ pub struct Config {
     pub signups_per_hour: usize,
     /// Live page streams open at once, over every account.
     pub live_streams: usize,
+    /// Days an event is kept after its end (start plus length); then all its data is deleted.
+    pub ended_event_days: u32,
     /// The portal's public address, without a trailing `/`, for the connection string; unset,
     /// it comes from the request the code is made on.
     pub portal_url: Option<String>,
@@ -312,6 +322,8 @@ pub const DEFAULT_SIGNUPS_PER_HOUR: u32 = 50;
 pub const SIGNUPS_PER_HOUR: std::ops::RangeInclusive<u32> = 1..=1000;
 /// Live page streams at once when none is set.
 pub const DEFAULT_LIVE_STREAMS: u32 = 200;
+pub const DEFAULT_ENDED_EVENT_DAYS: u32 = 7;
+pub const ENDED_EVENT_DAYS: std::ops::RangeInclusive<u32> = 1..=365;
 pub const LIVE_STREAMS: std::ops::RangeInclusive<u32> = 1..=10_000;
 
 /// How the admin portal is reached.
@@ -485,6 +497,16 @@ impl Config {
                 LIVE_STREAMS.end()
             ));
         }
+        if raw
+            .ended_event_days
+            .is_some_and(|n| !ENDED_EVENT_DAYS.contains(&n))
+        {
+            problems.push(format!(
+                "ended_event_days must be {} to {}",
+                ENDED_EVENT_DAYS.start(),
+                ENDED_EVENT_DAYS.end()
+            ));
+        }
         let portal = raw.portal_url.as_deref().map(portal_url);
         if portal.as_ref().is_some_and(Option::is_none) {
             problems.push(format!(
@@ -508,6 +530,7 @@ impl Config {
                 max_accounts: raw.max_accounts.unwrap_or(DEFAULT_MAX_ACCOUNTS) as usize,
                 signups_per_hour: raw.signups_per_hour.unwrap_or(DEFAULT_SIGNUPS_PER_HOUR) as usize,
                 live_streams: raw.live_streams.unwrap_or(DEFAULT_LIVE_STREAMS) as usize,
+                ended_event_days: raw.ended_event_days.unwrap_or(DEFAULT_ENDED_EVENT_DAYS),
                 portal_url: portal.flatten(),
                 admin: AdminSettings {
                     behind_tls_proxy: raw.admin.behind_tls_proxy,
@@ -557,6 +580,10 @@ backup_dir = "backups"
 # Optional. Live page streams open at once over every account (1 to 10000, default 200). Each
 # account may have 3 open, and each address 20.
 # live_streams = 200
+
+# Optional. Days an event is kept after it ends (its start plus its length); then the event and
+# all its data are deleted (1 to 365, default 7).
+# ended_event_days = 7
 
 # Optional. The portal's public address, put into the connection string so Hardpoint can open
 # an event's page. Unset, it is the address the code was made on (through trusted_proxy's
@@ -763,6 +790,25 @@ backup_dir = "data/backups"
             p.iter().any(|p| p.starts_with("portal_url must be")),
             "{p:?}"
         );
+    }
+
+    #[test]
+    fn the_days_ended_events_are_kept_are_set_by_variable_and_checked() {
+        assert_eq!(with_env("", CONTAINER).unwrap().ended_event_days, 7);
+        let c = with_env(
+            "",
+            &[CONTAINER, &[("CIC_ENDED_EVENT_DAYS", "30")]].concat(),
+        )
+        .unwrap();
+        assert_eq!(c.ended_event_days, 30);
+        for bad in ["0", "366"] {
+            let p = env_problems("", &[CONTAINER, &[("CIC_ENDED_EVENT_DAYS", bad)]].concat());
+            assert!(
+                p.iter()
+                    .any(|p| p.contains("ended_event_days must be 1 to 365")),
+                "{bad}: {p:?}"
+            );
+        }
     }
 
     #[test]
