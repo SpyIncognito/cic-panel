@@ -19,6 +19,7 @@ pub mod limit;
 pub mod metrics;
 pub mod relay;
 pub mod store;
+pub mod templates;
 pub mod tls;
 pub mod token;
 pub mod tz;
