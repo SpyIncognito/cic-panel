@@ -125,6 +125,7 @@ pub fn router(relay: Arc<Relay>) -> Router {
         .route("/events", post(event_create))
         .route("/events/{id}", get(event_page).post(event_post))
         .route("/events/{id}/live", get(live_page))
+        .route("/templates", get(templates_page).post(templates_post))
         .route("/accounts", get(accounts_page).post(accounts_post))
         .route("/server", get(server_page).post(server_post))
         .route("/account", get(account_page).post(account_post))
@@ -1018,6 +1019,27 @@ fn details(f: &Fields, input: &mut LocalInput) -> Result<EventDetails, String> {
 
 async fn event_create(Admin(s): Admin, Form(f): Form<Fields>) -> Response {
     let now = s.relay().now_ms();
+    if field(&f, "kind") == "always_on" {
+        let made = s.relay().update_events(|file| {
+            file.create_always_on(
+                s.actor(),
+                field(&f, "name"),
+                &field(&f, "description").replace("\r\n", "\n"),
+                f.contains_key("listed"),
+                now,
+            )
+        });
+        return match made {
+            Ok(id) => {
+                s.flash(
+                    true,
+                    "Always-on event created and open. Members join from the events list into its Org unit.",
+                );
+                see_other(&format!("/events/{id}"))
+            }
+            Err(e) => s.done(Err(e), "/"),
+        };
+    }
     let mut input = match s.local_input(&f) {
         Ok(i) => i,
         Err(e) => return s.done(Err(e), "/"),
@@ -1257,7 +1279,17 @@ fn event_op(
             if !me.admin {
                 return Err("Only an admin edits the details.".to_owned());
             }
-            let d = details(f, input)?;
+            let d = if ev.always_on {
+                EventDetails {
+                    name: field(f, "name").to_owned(),
+                    description: field(f, "description").replace("\r\n", "\n"),
+                    start_ms: ev.start_ms,
+                    length_hours: ev.length_hours,
+                    listed: f.contains_key("listed"),
+                }
+            } else {
+                details(f, input)?
+            };
             let problems = d.problems();
             if !problems.is_empty() {
                 return Err(problems.join(" "));
@@ -1269,8 +1301,38 @@ fn event_op(
             ev.listed = d.listed;
             Ok(input.with_notes("Details saved."))
         }
+        "repeat" => ev.set_repeat(actor, repeat(f, &me.id)?),
         _ => Err("Unknown action.".to_owned()),
     }
+}
+
+/// A repeat from the event page's form, or `None` to stop repeating.
+fn repeat(f: &Fields, by: &str) -> Result<Option<events::Repeat>, String> {
+    let number = |name: &str, what: &str| -> Result<u32, String> {
+        field(f, name)
+            .trim()
+            .parse()
+            .map_err(|_| format!("Enter the number of {what}."))
+    };
+    let every_days = match field(f, "every") {
+        "none" | "" => return Ok(None),
+        "day" => 1,
+        "week" => 7,
+        "2weeks" => 14,
+        "days" => number("days", "days")?,
+        _ => return Err("Choose how often it repeats.".to_owned()),
+    };
+    let times = match field(f, "ends") {
+        "after" => Some(number("times", "times")?),
+        _ => None,
+    };
+    Ok(Some(events::Repeat {
+        every_days,
+        times,
+        nth: 1,
+        keep_members: f.contains_key("keep_members"),
+        by: by.to_owned(),
+    }))
 }
 
 /// 1 to 64 of `A-Z a-z 0-9 _ -`, safe to put in a URL as it is.
@@ -1323,6 +1385,25 @@ async fn event_post(s: Signed, Path(id): Path<String>, Form(f): Form<Fields>) ->
         });
         return s.done(deleted, "/");
     }
+    if op == "template_save" {
+        if !s.user.admin {
+            return s.done(Err("Only an admin saves templates.".to_owned()), &back);
+        }
+        let Some(event) = s.relay().events().get(&id).cloned() else {
+            return plain(StatusCode::NOT_FOUND, "no such event\n");
+        };
+        let saved = s.relay().update_templates(|file| {
+            file.save(
+                &event,
+                field(&f, "template_name"),
+                f.contains_key("keep_members"),
+                &s.user.id,
+                now,
+            )
+        });
+        let result = saved.map(|_| "Saved as a template. Find it under Templates.".to_owned());
+        return s.done(result, &back);
+    }
     if op == "seat_batch" {
         let result = seat_rows(&s, &f).and_then(|rows| {
             s.relay().update_events(|file| {
@@ -1367,13 +1448,79 @@ async fn event_post(s: Signed, Path(id): Path<String>, Form(f): Form<Fields>) ->
         });
         s.relay().unbind(&user.id);
     }
+    let from_list = field(&f, "from") == "list";
     let back = match (op, &result, &target) {
         ("leave", Ok(_), _) => "/".to_owned(),
+        ("signup", _, _) if from_list => "/".to_owned(),
         // Nothing rotates by itself; the page after asks whoever kicked to rotate the codes.
         ("kick", Ok(_), Some(user)) => event_back(&id, Some(user.id.as_str())),
         _ => back,
     };
     s.done(result, &back)
+}
+
+// Templates (admins only).
+
+async fn templates_page(Admin(s): Admin) -> Response {
+    let body = {
+        let templates = s.relay().templates().clone();
+        let auth = s.relay().auth();
+        html::templates(&html::TemplatesView {
+            templates: &templates,
+            users: &auth.file,
+            now_ms: s.relay().now_ms(),
+            times: s.times(),
+        })
+    };
+    s.render("Templates", "templates", &body)
+}
+
+async fn templates_post(Admin(s): Admin, Form(f): Form<Fields>) -> Response {
+    let relay = s.relay();
+    let now = relay.now_ms();
+    let id = field(&f, "template");
+    match field(&f, "op") {
+        "rename" => {
+            let r = relay.update_templates(|file| file.rename(id, field(&f, "name")));
+            s.done(r, "/templates")
+        }
+        "delete" => {
+            let r = relay.update_templates(|file| file.delete(id));
+            s.done(r, "/templates")
+        }
+        "create" => {
+            let Some(template) = relay.templates().get(id).cloned() else {
+                return s.done(Err("Choose a template.".to_owned()), "/templates");
+            };
+            let mut input = match s.local_input(&f) {
+                Ok(i) => i,
+                Err(e) => return s.done(Err(e), "/templates"),
+            };
+            let made = input.read(field(&f, "start"), "start").and_then(|start| {
+                relay.update_events(|file| {
+                    file.create_from(
+                        &template.details(start),
+                        &template.plan_for(&s.user.id),
+                        EventState::Draft,
+                        now,
+                    )
+                })
+            });
+            match made {
+                Ok(event) => {
+                    s.flash(
+                        true,
+                        input.with_notes(
+                            "Event created as a draft from the template. Check it, then open it.",
+                        ),
+                    );
+                    see_other(&format!("/events/{event}"))
+                }
+                Err(e) => s.done(Err(e), "/templates"),
+            }
+        }
+        _ => s.done(Err("Unknown action.".to_owned()), "/templates"),
+    }
 }
 
 // Accounts (admins only).
@@ -1559,6 +1706,10 @@ fn delete_account(relay: &Relay, id: &str, guard: Option<Guard>) -> Result<Strin
         }
     }
     relay.update_events(|file| {
+        file.drop_user(id);
+        Ok(())
+    })?;
+    relay.update_templates(|file| {
         file.drop_user(id);
         Ok(())
     })?;

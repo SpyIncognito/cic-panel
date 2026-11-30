@@ -12,9 +12,10 @@ use crate::admin::build_id;
 use crate::auth::{Flash, MIN_PASSWORD};
 use crate::codes::{Codes, EndHow};
 use crate::events::{
-    Actor, DEFAULT_LENGTH_HOURS, Event, EventState, EventsFile, JoinVia, LENGTH_HOURS, Power, Role,
-    Unit, UnitKind,
+    Actor, DEFAULT_LENGTH_HOURS, Event, EventState, EventsFile, JoinVia, LENGTH_HOURS, Power,
+    REPEAT_DAYS, REPEAT_TIMES, Role, Unit, UnitKind,
 };
+use crate::templates::TemplatesFile;
 use crate::tz::{self, ClockStyle, TimePrefs};
 use crate::users::{AccountFilter, User, UsersFile, Via, ViaKind};
 
@@ -199,7 +200,8 @@ pub fn page(shell: &Shell, body: &str) -> String {
         };
         let admin = if u.admin {
             format!(
-                "{}{}",
+                "{}{}{}",
+                link("/templates", "templates", "Templates"),
                 link("/accounts", "accounts", "Accounts"),
                 link("/server", "server", "Server")
             )
@@ -463,16 +465,28 @@ pub struct HomeView<'a> {
     pub times: Times,
 }
 
+/// When an event runs, for the lists: its start and end, or that it is always on.
+fn event_when(e: &Event, t: &Times) -> String {
+    if e.always_on {
+        r#"<span class="badge always">Always on</span>"#.to_owned()
+    } else {
+        format!(
+            r#"{}<div class="muted small">{}</div>"#,
+            t.when(e.start_ms),
+            t.ends(e.start_ms, e.end_ms())
+        )
+    }
+}
+
 fn event_row(e: &Event, extra: &str, t: &Times) -> String {
     format!(
-        r#"<tr><td><a href="/events/{id}"><b>{name}</b></a><div class="muted small">{desc}</div></td><td>{state} {listed}</td><td class="when">{start}<div class="muted small">{end}</div></td><td>{extra}</td></tr>"#,
+        r#"<tr><td><a href="/events/{id}"><b>{name}</b></a><div class="muted small">{desc}</div></td><td>{state} {listed}</td><td class="when">{when}</td><td>{extra}</td></tr>"#,
         id = esc(&e.id),
         name = esc(&e.name),
         desc = esc(&e.description.chars().take(90).collect::<String>()),
         state = state_badge(e.state),
         listed = listed_badge(e.listed),
-        start = t.when(e.start_ms),
-        end = t.ends(e.start_ms, e.end_ms()),
+        when = event_when(e, t),
     )
 }
 
@@ -517,21 +531,41 @@ pub fn home(v: &HomeView) -> String {
     let mut mine = String::new();
     let mut open = String::new();
     let mut sorted: Vec<&Event> = v.events.events.iter().collect();
-    sorted.sort_by_key(|e| (e.start_ms, e.id.clone()));
+    sorted.sort_by_key(|e| (!e.always_on, e.start_ms, e.id.clone()));
+    let list_button = |e: &Event, op: &str, label: &str, class: &str| {
+        format!(
+            r#"<form method="post" action="/events/{}" class="inline">{}{}<button class="btn small {class}">{label}</button></form>"#,
+            esc(&e.id),
+            hidden(op),
+            hide("from", "list"),
+        )
+    };
     for e in &sorted {
-        if e.member(me).is_some() {
+        let open_to_me = e.listed && e.state == EventState::Open && !e.is_banned(me);
+        if e.always_on && open_to_me && e.member(me).is_none() {
+            open.push_str(&event_row(
+                e,
+                &list_button(e, "signup", "Join", "primary"),
+                t,
+            ));
+        } else if e.member(me).is_some() {
             let roles = roles_text(e, me);
             let roles = if roles.is_empty() {
                 r#"<span class="muted">no role yet</span>"#.to_owned()
             } else {
                 roles
             };
+            let leave = if e.always_on && e.admiral.as_deref() != Some(me.as_str()) {
+                list_button(e, "leave", "Leave", "ghost")
+            } else {
+                String::new()
+            };
             let place = format!(
-                r#"<div>{}</div><div class="muted small">{roles}</div>"#,
+                r#"<div>{}</div><div class="muted small">{roles}</div>{leave}"#,
                 place_text(e, me, v.users)
             );
             mine.push_str(&event_row(e, &place, t));
-        } else if e.listed && e.state == EventState::Open && !e.is_banned(me) {
+        } else if open_to_me {
             let link = format!(
                 r#"<a class="btn small primary" href="/events/{}">Sign up</a>"#,
                 esc(&e.id)
@@ -552,13 +586,19 @@ pub fn home(v: &HomeView) -> String {
         let hour = v.now_ms - v.now_ms.rem_euclid(3_600_000);
         format!(
             r#"<div class="cols"><section class="panel grow"><h2>All events</h2>{table}</section>
-<section class="panel side"><h2>New event</h2><form method="post" action="/events" class="stack">
+<div class="side"><section class="panel"><h2>New event</h2><form method="post" action="/events" class="stack">
 <label>Name<input name="name" required maxlength="40"></label>
 <label>Description<textarea name="description" rows="3" maxlength="500"></textarea></label>
 <label><span>Starts {zone}</span>{start}</label>{form_zone}
 {length}
 <label class="check"><input type="checkbox" name="listed" value="on" checked> Published: any CIC member can sign up from the list</label>
-<button class="btn primary">Create as draft</button></form></section></div>"#,
+<button class="btn primary">Create as draft</button></form><p class="muted small">Or start from a saved event on the <a href="/templates">Templates</a> page.</p></section>
+<section class="panel"><h2>New always-on event</h2><p class="muted small">No start and no end, never cleared. Open at once: any CIC member joins and leaves from this list at any time, into its Org unit.</p><form method="post" action="/events" class="stack">{always}
+<label>Name<input name="name" required maxlength="40"></label>
+<label>Description<textarea name="description" rows="2" maxlength="500"></textarea></label>
+<label class="check"><input type="checkbox" name="listed" value="on" checked> Published: listed for every CIC member to join</label>
+<button class="btn primary">Create always-on event</button></form></section></div></div>"#,
+            always = hide("kind", "always_on"),
             table = event_table(&rows, "Size", "No events yet. Create one to start."),
             zone = t.zone_label(),
             start = t.input("start", Some(hour + 3_600_000), true),
@@ -1195,10 +1235,93 @@ impl EventView<'_> {
         )
     }
 
+    /// Whether and how the event repeats, for admins.
+    fn repeat_panel(&self) -> String {
+        let e = self.event;
+        let r = e.repeat.as_ref();
+        let every = match r.map(|r| r.every_days) {
+            None => "none",
+            Some(1) => "day",
+            Some(7) => "week",
+            Some(14) => "2weeks",
+            Some(_) => "days",
+        };
+        let every_options: String = [
+            ("none", "Does not repeat"),
+            ("day", "Every day"),
+            ("week", "Every week"),
+            ("2weeks", "Every 2 weeks"),
+            ("days", "Every N days"),
+        ]
+        .iter()
+        .map(|(value, label)| option(value, label, *value == every))
+        .collect();
+        let times = r.and_then(|r| r.times);
+        let ends_options = format!(
+            "{}{}",
+            option("never", "Never", times.is_none()),
+            option("after", "After N times", times.is_some())
+        );
+        let now = r.map_or_else(
+            || "This event does not repeat.".to_owned(),
+            |r| format!("Repeats {}.", esc(&r.text())),
+        );
+        format!(
+            r#"<section class="panel"><h2>Repeats</h2><p class="muted small">{now} When an occurrence ends, the next is made at its start plus the period, already open, with the same units. Only the next one exists at a time. Codes and bans do not carry over.</p><form method="post" action="{base}" class="grid2">{op}
+<label>Repeats<select name="every">{every_options}</select></label>
+<label>N days ({dlo} to {dhi})<input name="days" type="number" min="{dlo}" max="{dhi}" step="1" value="{days}" inputmode="numeric"></label>
+<label>Ends<select name="ends">{ends_options}</select></label>
+<label>N times, this one included ({tlo} to {thi})<input name="times" type="number" min="{tlo}" max="{thi}" step="1" value="{times}" inputmode="numeric"></label>
+<label class="check"><input type="checkbox" name="keep_members" value="on"{keep}> Keep members for the next time: their units, seats, roles and the admiral</label>
+<div><button class="btn">Save repeat</button></div></form></section>"#,
+            base = self.base(),
+            op = hidden("repeat"),
+            days = r.map_or(7, |r| r.every_days),
+            dlo = REPEAT_DAYS.start(),
+            dhi = REPEAT_DAYS.end(),
+            times = times.unwrap_or(4),
+            tlo = REPEAT_TIMES.start(),
+            thi = REPEAT_TIMES.end(),
+            keep = if r.is_some_and(|r| r.keep_members) {
+                " checked"
+            } else {
+                ""
+            },
+        )
+    }
+
+    /// Saving the event as a template, for admins.
+    fn template_panel(&self) -> String {
+        format!(
+            r#"<section class="panel"><h2>Save as template</h2><p class="muted small">Saves the name, description, length, publishing and the units with their seats, to make new events from on the <a href="/templates">Templates</a> page. Codes and bans are never saved.</p><form method="post" action="{base}" class="stack">{op}
+<label>Template name<input name="template_name" required maxlength="40" value="{name}"></label>
+<label class="check"><input type="checkbox" name="keep_members" value="on"> Include assigned members and roles: who sits where, the leads and the admiral</label>
+<div><button class="btn">Save as template</button></div></form></section>"#,
+            base = self.base(),
+            op = hidden("template_save"),
+            name = esc(&self.event.name),
+        )
+    }
+
     fn details_panel(&self) -> String {
         let e = self.event;
         let base = self.base();
         let t = &self.times;
+        if e.always_on {
+            return format!(
+                r#"<section class="panel"><h2>Details</h2><form method="post" action="{base}" class="grid2">{edit}
+<label>Name<input name="name" required maxlength="40" value="{name}"></label>
+<label>Description<textarea name="description" rows="2" maxlength="500">{desc}</textarea></label>
+<label class="check"><input type="checkbox" name="listed" value="on"{listed}> Published: listed for every CIC member to join (off: by event code, or added by an admin or the admiral)</label>
+<div><button class="btn">Save details</button></div></form></section>
+<section class="panel danger-zone"><h2>Delete event</h2><p class="muted small">An always-on event is never cleared by itself. Deleting it removes its units, roles, codes and members. Accounts stay. Enter your password to confirm.</p><form method="post" action="{base}" class="row">{delete}<input name="password" type="password" autocomplete="current-password" required placeholder="Your password" aria-label="Your password"><button class="btn danger">Delete event</button></form></section>"#,
+                edit = hidden("edit"),
+                name = esc(&e.name),
+                desc = esc(&e.description),
+                listed = if e.listed { " checked" } else { "" },
+                delete = hidden("delete"),
+            );
+        }
         format!(
             r#"<section class="panel"><h2>Details</h2><form method="post" action="{base}" class="grid2">{edit}
 <label>Name<input name="name" required maxlength="40" value="{name}"></label>
@@ -1332,16 +1455,29 @@ pub fn event(v: &EventView) -> String {
     } else {
         String::new()
     };
+    let when = if e.always_on {
+        format!(
+            r#"<span class="badge always">Always on</span> &middot; {} joined &middot; members join and leave at any time"#,
+            e.members.len()
+        )
+    } else {
+        let repeats = e.repeat.as_ref().map_or_else(String::new, |r| {
+            format!(" &middot; repeats {}", esc(&r.text()))
+        });
+        format!(
+            "{start}, {end} &middot; {n} signed up{repeats} &middot; data is deleted {keep} days after the end",
+            start = t.when(e.start_ms),
+            end = t.ends(e.start_ms, e.end_ms()),
+            n = e.members.len(),
+            keep = v.keep_days,
+        )
+    };
     let head = format!(
-        r#"<div class="pagehead">{crumb}<h1>{name} {state} {listed}</h1><p class="muted">{desc}</p><p class="muted small">{start}, {end} &middot; {n} signed up &middot; data is deleted {keep} days after the end</p><div class="actions">{live}{state_actions}</div></div>"#,
+        r#"<div class="pagehead">{crumb}<h1>{name} {state} {listed}</h1><p class="muted">{desc}</p><p class="muted small">{when}</p><div class="actions">{live}{state_actions}</div></div>"#,
         name = esc(&e.name),
         state = state_badge(e.state),
         listed = listed_badge(e.listed),
         desc = esc(&e.description),
-        start = t.when(e.start_ms),
-        end = t.ends(e.start_ms, e.end_ms()),
-        n = e.members.len(),
-        keep = v.keep_days,
     );
     if power == Power::None {
         return format!("{head}{}", sign_up_panel(v));
@@ -1365,6 +1501,10 @@ pub fn event(v: &EventView) -> String {
         ));
     }
     if v.me.admin {
+        if !e.always_on {
+            body.push_str(&v.repeat_panel());
+            body.push_str(&v.template_panel());
+        }
         body.push_str(&v.details_panel());
     }
     body
@@ -1420,6 +1560,13 @@ pub fn live(v: &LiveView) -> String {
 
 fn sign_up_panel(v: &EventView) -> String {
     let e = v.event;
+    if e.always_on {
+        return format!(
+            r#"<section class="panel narrow"><h2>Join</h2><form method="post" action="{}" class="stack">{}<p class="muted small">You land in the Org unit and can leave at any time.</p><button class="btn primary">Join this event</button></form></section>"#,
+            v.base(),
+            hidden("signup"),
+        );
+    }
     let mut options = r#"<option value="">No unit yet (Unassigned)</option>"#.to_owned();
     for u in e.choosable() {
         let parent = u
@@ -1439,6 +1586,78 @@ fn sign_up_panel(v: &EventView) -> String {
         r#"<section class="panel narrow"><h2>Sign up</h2><form method="post" action="{}" class="stack">{}<label>Your unit<select name="unit">{options}</select></label><p class="muted small">You choose a unit; roles are assigned by the admiral or your commander. You can choose later if you skip it now.</p><button class="btn primary">Sign up for this event</button></form></section>"#,
         v.base(),
         hidden("signup"),
+    )
+}
+
+// Templates.
+
+pub struct TemplatesView<'a> {
+    pub templates: &'a TemplatesFile,
+    pub users: &'a UsersFile,
+    pub now_ms: i64,
+    pub times: Times,
+}
+
+pub fn templates(v: &TemplatesView) -> String {
+    let t = &v.times;
+    let mut sorted: Vec<_> = v.templates.templates.iter().collect();
+    sorted.sort_by_key(|t| t.name.to_ascii_lowercase());
+    let mut rows = String::new();
+    let mut options = String::new();
+    for tp in &sorted {
+        let id = esc(&tp.id);
+        let keeps = if tp.keeps_members {
+            format!("{} members kept", tp.plan.members.len())
+        } else {
+            "no members".to_owned()
+        };
+        let by = v
+            .users
+            .by_id(&tp.by)
+            .map_or("a deleted admin", |u| u.username.as_str());
+        let _ = write!(
+            rows,
+            r#"<tr><td><b>{name}</b><div class="muted small">{desc}</div></td><td>{hours} h {listed}</td><td>{units} units &middot; {keeps}</td><td class="muted small">{made} by {by}</td><td><details class="inline"><summary class="btn small">Rename</summary><form method="post" action="/templates" class="row">{rename}{tid}<input name="name" required maxlength="40" value="{name}" aria-label="New name"><button class="btn small">Save</button></form></details> <form method="post" action="/templates" class="inline">{delete}{tid}<button class="btn small danger">Delete</button></form></td></tr>"#,
+            name = esc(&tp.name),
+            desc = esc(&tp.description.chars().take(90).collect::<String>()),
+            hours = tp.length_hours,
+            listed = listed_badge(tp.listed),
+            units = tp.plan.units.len(),
+            made = t.when(tp.created_ms),
+            by = esc(by),
+            rename = hidden("rename"),
+            delete = hidden("delete"),
+            tid = hide("template", &tp.id),
+        );
+        let _ = write!(
+            options,
+            r#"<option value="{id}">{}</option>"#,
+            esc(&tp.name)
+        );
+    }
+    if rows.is_empty() {
+        rows.push_str(r#"<tr><td colspan="5" class="empty">No templates yet. Open an event and press Save as template.</td></tr>"#);
+    }
+    let hour = v.now_ms - v.now_ms.rem_euclid(3_600_000);
+    let create = if options.is_empty() {
+        r#"<p class="muted small">Save an event as a template first.</p>"#.to_owned()
+    } else {
+        format!(
+            r#"<form method="post" action="/templates" class="stack">{op}
+<label>Template<select name="template">{options}</select></label>
+<label><span>Starts {zone}</span>{start}</label>{form_zone}
+<button class="btn primary">Create as draft</button></form>"#,
+            op = hidden("create"),
+            zone = t.zone_label(),
+            start = t.input("start", Some(hour + 3_600_000), true),
+            form_zone = t.form_zone(),
+        )
+    };
+    format!(
+        r#"<div class="pagehead"><h1>Templates</h1><p class="muted">Saved events to start new ones from. Codes and bans are never kept; members only when the template was saved with them.</p></div>
+<div class="cols"><section class="panel grow"><h2>Templates <span class="count">{n}</span></h2><table class="list"><thead><tr><th>Template</th><th>Length</th><th>Keeps</th><th>Saved</th><th></th></tr></thead><tbody>{rows}</tbody></table></section>
+<section class="panel side"><h2>New event from template</h2><p class="muted small">Choose a template and when it starts; everything else comes from the template.</p>{create}</section></div>"#,
+        n = sorted.len(),
     )
 }
 

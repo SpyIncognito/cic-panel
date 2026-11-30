@@ -296,6 +296,7 @@
   }
 
   function left(ev) {
+    if (ev.alwaysOn) return "always on";
     const now = Date.now();
     if (now < ev.startMs) return `starts in ${dur(ev.startMs - now)}`;
     if (now < ev.endMs) return `${dur(ev.endMs - now)} left`;
@@ -310,7 +311,9 @@
     const zone = html.tz && html.tz !== "auto" ? html.tz : undefined;
     const h12 = html.clock === "12";
     const hours = Math.round((ev.endMs - ev.startMs) / 360000) / 10;
-    const when = `${L.startText(ev.startMs, zone, h12)}, ${hours} h, ends about ${L.endsAbout(ev.startMs, ev.endMs, zone, h12)}`;
+    const when = ev.alwaysOn
+      ? `Open since ${L.startText(ev.startMs, zone, h12)}`
+      : `${L.startText(ev.startMs, zone, h12)}, ${hours} h, ends about ${L.endsAbout(ev.startMs, ev.endMs, zone, h12)}`;
     const as = s.view.role ? L.ROLE_LABEL[s.view.role] : "Unassigned";
     return `<div class="evhead"><b class="evname">${esc(ev.name)}</b><span class="badge ${esc(ev.state)}">${esc(ev.state)}</span>` +
       `<span>${esc(when)}</span><span class="left">${esc(left(ev))}</span>` +

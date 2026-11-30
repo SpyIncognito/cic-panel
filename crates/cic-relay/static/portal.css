@@ -237,3 +237,4 @@ details.inline[open] form { margin-top: .4rem; }
 @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
 .list td.mono { white-space: nowrap; }
 .btn:disabled, .btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--line); }
+.badge.always { color: var(--green); border-color: rgba(60, 207, 142, .5); }
