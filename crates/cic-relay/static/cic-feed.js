@@ -12,8 +12,8 @@
 //
 // Shapes are fleet-proto's: structure is an EventStructure as the viewer may see it, roster is
 // RosterEntry[] with `connected`, rollups is { event: Rollup, units: { [unit id]: Rollup } },
-// event is { id, name, state, startMs, endMs }, and a card is a Card with `status` (Status),
-// `ageMs` at sending, and on a ship card `sourceLabel` (ShipSource::label).
+// event is { id, name, state, startMs, endMs, alwaysOn }, and a card is a Card with `status`
+// (Status), `ageMs` at sending, and on a ship card `sourceLabel` (ShipSource::label).
 //
 // A card older than the stale window draws OFFLINE at once (CicLive.liveCard), snapshot or not.
 //

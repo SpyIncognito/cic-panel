@@ -509,10 +509,17 @@ async fn the_keep_period_comes_from_the_config() {
     let mut admin = first_admin(&server, "ops").await;
     let id = new_event(&mut admin, "Op", true).await;
     let end = server.relay.events().get(&id).unwrap().end_ms();
-    server.relay.clock.set(end + 2 * cic_relay::clock::DAY_MS - 60_000);
+    server
+        .relay
+        .clock
+        .set(end + 2 * cic_relay::clock::DAY_MS - 60_000);
     assert!(server.relay.clear_ended().is_empty());
     let page = admin.get(&format!("/events/{id}")).await;
-    assert!(page.body.contains("data is deleted 2 days after the end"), "{}", page.body);
+    assert!(
+        page.body.contains("data is deleted 2 days after the end"),
+        "{}",
+        page.body
+    );
     server.relay.clock.advance(120_000);
     assert_eq!(server.relay.clear_ended(), std::slice::from_ref(&id));
 }
@@ -3102,4 +3109,315 @@ async fn a_kick_prompts_to_rotate_the_codes_and_never_rotates_them_itself() {
     let page = adm.get(r.location().unwrap()).await;
     assert!(page.body.contains("Kicked"));
     assert!(!page.body.contains("After the kick"));
+}
+
+// Always-on events, templates and repeats.
+
+#[tokio::test]
+async fn an_always_on_event_is_joined_and_left_from_the_list_and_never_cleared() {
+    let server = start().await;
+    let mut admin = first_admin(&server, "ops").await;
+    let made = admin
+        .post(
+            "/events",
+            &[("kind", "always_on"), ("name", "Hangout"), ("listed", "on")],
+        )
+        .await;
+    let id = made
+        .location()
+        .unwrap()
+        .trim_start_matches("/events/")
+        .to_owned();
+    let page = admin.get(&format!("/events/{id}")).await;
+    assert!(page.body.contains("Always on"), "{}", page.body);
+    assert!(!page.body.contains("Save as template"));
+    assert!(!page.body.contains("Repeats</h2>"));
+    let (state, org) = {
+        let events = server.relay.events();
+        let ev = events.get(&id).unwrap();
+        (ev.state, ev.join_unit.clone().unwrap())
+    };
+    assert_eq!(state, EventState::Open);
+
+    let mut pilot = known_user(&server, "pilot").await;
+    let list = pilot.get("/").await;
+    assert!(list.body.contains(">Join</button>"), "{}", list.body);
+    let joined = pilot
+        .post(
+            &format!("/events/{id}"),
+            &[("op", "signup"), ("from", "list")],
+        )
+        .await;
+    assert_eq!(joined.location(), Some("/"));
+    let me = uid(&server, "pilot");
+    let place = server
+        .relay
+        .events()
+        .get(&id)
+        .unwrap()
+        .member(&me)
+        .and_then(|m| m.unit.clone());
+    assert_eq!(place.as_deref(), Some(org.as_str()));
+    let list = pilot.get("/").await;
+    assert!(list.body.contains(">Leave</button>"), "{}", list.body);
+    pilot
+        .post(
+            &format!("/events/{id}"),
+            &[("op", "leave"), ("from", "list")],
+        )
+        .await;
+    assert!(
+        server
+            .relay
+            .events()
+            .get(&id)
+            .unwrap()
+            .member(&me)
+            .is_none()
+    );
+
+    // Admins close it, and delete it.
+    admin
+        .post(&format!("/events/{id}"), &[("op", "close")])
+        .await;
+    assert_eq!(
+        server.relay.events().get(&id).unwrap().state,
+        EventState::Closed
+    );
+    // Years later it is still there.
+    server
+        .relay
+        .clock
+        .set(server.relay.now_ms() + 3000 * cic_relay::clock::DAY_MS);
+    assert!(server.relay.clear_ended().is_empty());
+    assert!(server.relay.events().get(&id).is_some());
+
+    let mut admin = Portal::new(&server);
+    admin
+        .post("/login", &[("username", "ops"), ("password", PASSWORD)])
+        .await;
+    admin
+        .post(
+            &format!("/events/{id}"),
+            &[("op", "delete"), ("password", PASSWORD)],
+        )
+        .await;
+    assert!(server.relay.events().get(&id).is_none());
+}
+
+/// A new event from `template`, starting at a fixed time; returns its id.
+async fn from_template(admin: &mut Portal, template: &str) -> String {
+    let r = admin
+        .post(
+            "/templates",
+            &[
+                ("op", "create"),
+                ("template", template),
+                ("start", "2026-12-04T20:00"),
+            ],
+        )
+        .await;
+    r.location()
+        .unwrap()
+        .trim_start_matches("/events/")
+        .to_owned()
+}
+
+#[tokio::test]
+async fn an_event_saved_as_a_template_makes_new_events() {
+    let server = start().await;
+    let mut admin = first_admin(&server, "ops").await;
+    let id = new_event(&mut admin, "Friday op", false).await;
+    let adm = server.user("adm");
+    let pil = server.user("pil");
+    server.admiral(&id, &adm);
+    server.add(&id, &[&pil]);
+    let fleet = server.unit(&id, cic_relay::events::UnitKind::Fleet, "First", None);
+    let ship = server.unit(
+        &id,
+        cic_relay::events::UnitKind::Ship,
+        "Polaris",
+        Some(&fleet),
+    );
+    server.seat(&id, &pil, &ship, Seat::Pilot);
+    admin
+        .post(&format!("/events/{id}"), &[("op", "code_rotate")])
+        .await;
+    admin
+        .post(&format!("/events/{id}"), &[("op", "kick"), ("user", &pil)])
+        .await;
+    server.add(&id, &[&pil]);
+    server.seat(&id, &pil, &ship, Seat::Pilot);
+
+    let page = admin.get(&format!("/events/{id}")).await;
+    assert!(page.body.contains("Save as template"), "{}", page.body);
+    assert!(page.body.contains("Include assigned members and roles"));
+    let saved = admin
+        .post_follow(
+            &format!("/events/{id}"),
+            &[("op", "template_save"), ("template_name", "Bare")],
+        )
+        .await;
+    assert!(saved.body.contains("Saved as a template"), "{}", saved.body);
+    admin
+        .post(
+            &format!("/events/{id}"),
+            &[
+                ("op", "template_save"),
+                ("template_name", "Crewed"),
+                ("keep_members", "on"),
+            ],
+        )
+        .await;
+    assert!(
+        server
+            .dir
+            .path()
+            .join("data")
+            .join(cic_relay::templates::TEMPLATES_FILE)
+            .exists()
+    );
+
+    let page = admin.get("/templates").await;
+    assert!(page.body.contains("Bare") && page.body.contains("Crewed"));
+    let tid = |name: &str| {
+        server
+            .relay
+            .templates()
+            .templates
+            .iter()
+            .find(|t| t.name == name)
+            .unwrap()
+            .id
+            .clone()
+    };
+    let bare = tid("Bare");
+    admin
+        .post(
+            "/templates",
+            &[("op", "rename"), ("template", &bare), ("name", "Empty op")],
+        )
+        .await;
+    assert_eq!(tid("Empty op"), bare);
+
+    let empty = from_template(&mut admin, &bare).await;
+    let crewed = from_template(&mut admin, &tid("Crewed")).await;
+    {
+        let events = server.relay.events();
+        let e = events.get(&empty).unwrap();
+        assert_eq!(e.name, "Empty op");
+        assert_eq!(e.state, EventState::Draft);
+        assert!(!e.listed);
+        assert_eq!(e.units.len(), 2);
+        assert!(e.members.is_empty() && e.admiral.is_none());
+        assert!(e.code.generations.is_empty() && e.bans.is_empty());
+        let c = events.get(&crewed).unwrap();
+        assert_eq!(c.admiral.as_deref(), Some(adm.as_str()));
+        assert_eq!(c.member(&pil).unwrap().seat, Some(Seat::Pilot));
+        assert!(c.code.generations.is_empty() && c.bans.is_empty());
+        assert_eq!(c.start_ms, events.get(&empty).unwrap().start_ms);
+    }
+
+    // Templates are backed up, and only admins see them.
+    admin.post("/server", &[("op", "backup")]).await;
+    let backup = std::fs::read_dir(server.dir.path().join("backups"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let copy: serde_json::Value = serde_json::from_slice(&std::fs::read(backup).unwrap()).unwrap();
+    assert_eq!(
+        copy["files"]["templates.json"]["templates"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    let mut member = known_user(&server, "member").await;
+    assert_eq!(member.get("/templates").await.status, 403);
+
+    admin
+        .post("/templates", &[("op", "delete"), ("template", &bare)])
+        .await;
+    assert_eq!(server.relay.templates().templates.len(), 1);
+}
+
+#[tokio::test]
+async fn a_repeating_event_makes_its_next_occurrence_when_it_ends() {
+    let server = start().await;
+    let mut admin = first_admin(&server, "ops").await;
+    let id = new_event(&mut admin, "Weekly", true).await;
+    let pil = server.user("pil");
+    server.add(&id, &[&pil]);
+    let page = admin
+        .post_follow(
+            &format!("/events/{id}"),
+            &[
+                ("op", "repeat"),
+                ("every", "week"),
+                ("days", "7"),
+                ("ends", "after"),
+                ("times", "2"),
+            ],
+        )
+        .await;
+    assert!(page.body.contains("Repeat saved"), "{}", page.body);
+    assert!(page.body.contains("repeats every week, occurrence 1 of 2"));
+
+    let (start, end) = {
+        let events = server.relay.events();
+        let e = events.get(&id).unwrap();
+        (e.start_ms, e.end_ms())
+    };
+    // The event has a fixed date, so the clock is put around its end, whatever today is.
+    server.relay.clock.set(end - 60_000);
+    server.relay.tick();
+    assert_eq!(server.relay.events().events.len(), 1);
+    server.relay.clock.set(end);
+    server.relay.tick();
+    server.relay.tick();
+    let next = {
+        let events = server.relay.events();
+        assert_eq!(events.events.len(), 2, "only one next occurrence");
+        let next = events.events.iter().find(|e| e.id != id).unwrap();
+        assert_eq!(next.start_ms, start + 7 * cic_relay::clock::DAY_MS);
+        assert_eq!(next.state, EventState::Open);
+        assert!(next.members.is_empty(), "members are not kept unless asked");
+        next.id.clone()
+    };
+    // The second of two is the last.
+    let next_end = server.relay.events().get(&next).unwrap().end_ms();
+    server.relay.clock.set(next_end);
+    server.relay.tick();
+    assert_eq!(server.relay.events().events.len(), 2);
+
+    // Stopping the repeat stops new ones.
+    let other = new_event(&mut admin, "Daily", true).await;
+    admin
+        .post(
+            &format!("/events/{other}"),
+            &[
+                ("op", "repeat"),
+                ("every", "days"),
+                ("days", "1"),
+                ("ends", "never"),
+            ],
+        )
+        .await;
+    assert!(server.relay.events().get(&other).unwrap().repeat.is_some());
+    admin
+        .post(
+            &format!("/events/{other}"),
+            &[("op", "repeat"), ("every", "none")],
+        )
+        .await;
+    assert!(server.relay.events().get(&other).unwrap().repeat.is_none());
+    let bad = admin
+        .post_follow(
+            &format!("/events/{other}"),
+            &[("op", "repeat"), ("every", "days"), ("days", "91")],
+        )
+        .await;
+    assert!(bad.body.contains("every 1 to 90 days"), "{}", bad.body);
 }

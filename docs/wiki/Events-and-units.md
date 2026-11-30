@@ -23,6 +23,60 @@ An event goes **draft**, then **open** (members sign up, and Hardpoint connects 
 then **closed** (**Close event**; **Reopen** opens it again). **Delete event** removes it and asks
 for your password. Seven days after an event ends (start plus length), its data is deleted.
 
+## Always-on events
+
+An always-on event has no start, no length and no end, and is never deleted by itself: a place
+for whoever is flying tonight, without planning an op.
+
+1. On **Events**, under **New always-on event**, give it a **Name** and, if you like, a
+   **Description**. Leave **Published** ticked so every CIC member sees it.
+2. Press **Create always-on event**. It is open at once, with a ground force and a squad both
+   named **Org**.
+
+Any CIC member presses **Join** next to it in the events list, at any time, and lands in the Org
+squad, so the Live board shows everyone who is connected. **Leave** in the same list takes them
+out again. The admiral and admins can add units and move people as in any event. Admins can
+**Close event** (no sign-ups or connections) and **Reopen** it, or delete it.
+
+Members' cards are relayed as in any event: in memory only, gone when they disconnect. Nothing
+is kept about who flew when. Hardpoint sees an open event; the Live board shows "Open since" its
+creation instead of an end.
+
+## Repeating events
+
+A scheduled event can repeat. On its page, under **Repeats** (admins):
+
+1. Choose **Every day**, **Every week**, **Every 2 weeks** or **Every N days** (and N, 1 to 90).
+2. Choose **Ends**: **Never**, or **After N times** (2 to 100, this one included).
+3. Tick **Keep members for the next time** to carry over who sits where, the leads and the
+   admiral. Off by default: the next occurrence starts with its units and nobody in them.
+4. Press **Save repeat**. The page head then says, for example, "repeats every week, occurrence
+   1 of 4".
+
+When an occurrence ends, CIC makes the next one: the same name, description, length, publishing
+and units, at the start plus the period, already open. Only the next occurrence exists at any
+time. Codes and bans never carry over. Each occurrence is its own event, so past ones are deleted
+seven days after they end, as usual. If CIC was stopped over an occurrence, it skips the ones
+that passed and makes the next one still to come.
+
+To stop the series, choose **Does not repeat** and save, or delete the current occurrence.
+
+## Templates
+
+An admin can save any scheduled event as a template, then make new events from it.
+
+1. On the event's page, under **Save as template**, give the template a name (the event's name
+   by default).
+2. Tick **Include assigned members and roles** to keep who sits where, the leads and the
+   admiral. Off by default: the template keeps the units only.
+3. Press **Save as template**.
+
+The template keeps the name, description, length, publishing, and the units with their seats.
+Codes and bans are never kept. To use one, open **Templates** (in the top bar), choose the
+template and when it starts, and press **Create as draft**. The new event is a draft, like any
+new event: check it, then open it. Templates are renamed and deleted on the same page
+([Admins](Admins.md#templates)).
+
 ## Published or unlisted
 
 | | Published | Unlisted |
@@ -89,7 +143,7 @@ their own, named after them.
 
 | Only a server admin | The event's admiral too |
 |---|---|
-| Create and delete events, edit details and publishing, set or replace the admiral, the CIC sign-up code, accounts, the server page and backups | Open and close the event; units and their commanders, captains and pilots; add known users; seat and move members; remove and kick; the event code |
+| Create and delete events, edit details and publishing, set or replace the admiral, repeats, templates, the CIC sign-up code, accounts, the server page and backups | Open and close the event; units and their commanders, captains and pilots; add known users; seat and move members; remove and kick; the event code |
 
 The admiral cannot hand the role on; an admin does. A commander works within their own unit.
 

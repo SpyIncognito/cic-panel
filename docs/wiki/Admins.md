@@ -109,9 +109,24 @@ with the people who should still have them.
 
 ## Events
 
-Only admins create and delete events, edit their details and publishing, and set or replace the
-admiral. Everything else in an event the admiral can do too. See
-[Events and units](Events-and-units.md).
+Only admins create and delete events (scheduled or always on), edit their details and
+publishing, set or replace the admiral, set repeats and save templates. Everything else in an
+event the admiral can do too. See [Events and units](Events-and-units.md).
+
+## Templates
+
+**Templates** lists the events saved as templates (see
+[Events and units](Events-and-units.md#templates)): each with its length, publishing, how many
+units it has, whether it kept members, and who saved it when.
+
+- **New event from template:** choose the template and when it starts, then press **Create as
+  draft**. Everything else comes from the template. Members are added only if the template kept
+  them; codes and bans never carry over.
+- **Rename** changes the template's name, which new events made from it take.
+- **Delete** removes the template. Events already made from it stay.
+
+Templates are kept in `templates.json` and are in every backup. Deleting an account takes it out
+of every template too.
 
 ## The server page
 

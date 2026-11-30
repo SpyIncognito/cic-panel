@@ -54,6 +54,7 @@ use crate::layouts::{self, LAYOUTS_FILE, Layout, Layouts};
 use crate::limit::{Bucket, Failures};
 use crate::metrics::{Metrics, add};
 use crate::store::Store;
+use crate::templates::{self, TEMPLATES_FILE, TemplatesFile};
 use crate::users::{self, USERS_FILE, UsersFile};
 
 /// The TLS handshake and each handshake message must arrive within this.
@@ -165,6 +166,8 @@ struct View {
     handles: HashMap<String, String>,
     start_ms: i64,
     end_ms: i64,
+    /// Its end is renewed on every snapshot: see [`events::Event::reported_end_ms`].
+    always_on: bool,
 }
 
 /// A member's latest card, as relayed (member and handle rewritten).
@@ -651,7 +654,8 @@ impl Fleet {
                     "name": view.structure.event.name,
                     "state": view.structure.event.state,
                     "startMs": view.start_ms,
-                    "endMs": view.end_ms,
+                    "endMs": if view.always_on { now + events::ALWAYS_ON_AHEAD_MS } else { view.end_ms },
+                    "alwaysOn": view.always_on,
                 },
                 "structure": structure["structure"],
                 "you": roster["you"],
@@ -898,8 +902,13 @@ impl Fleet {
 fn view_of(event: &events::Event, users: &UsersFile) -> View {
     View {
         structure: event.structure(),
-        start_ms: event.start_ms,
+        start_ms: if event.always_on {
+            event.created_ms
+        } else {
+            event.start_ms
+        },
         end_ms: event.end_ms(),
+        always_on: event.always_on,
         handles: event
             .members
             .iter()
@@ -925,6 +934,7 @@ pub struct Relay {
     events: Mutex<EventsFile>,
     fleet: Mutex<Fleet>,
     layouts: Mutex<Layouts>,
+    templates: Mutex<TemplatesFile>,
     next_conn: AtomicU64,
 }
 
@@ -981,6 +991,7 @@ impl Relay {
         let users = users::load(&store)?;
         let events = events::load(&store)?;
         let layouts = layouts::load(&store)?;
+        let templates = templates::load(&store)?;
         let signups_per_hour = config.signups_per_hour;
         Ok(Arc::new(Self {
             config,
@@ -1001,6 +1012,7 @@ impl Relay {
                 failures: Failures::new(CONNECT_FAILURES, CONNECT_WINDOW_MS),
             }),
             layouts: Mutex::new(layouts),
+            templates: Mutex::new(templates),
             next_conn: AtomicU64::new(1),
         }))
     }
@@ -1119,8 +1131,53 @@ impl Relay {
         }
     }
 
-    /// Deletes the events that ended `ended_event_days` or more ago, with all their data.
+    /// The event templates, for reading only; changes go through [`Relay::update_templates`].
+    pub fn templates(&self) -> MutexGuard<'_, TemplatesFile> {
+        lock(&self.templates)
+    }
+
+    /// Changes the templates with `f` and saves them; on an error nothing changes. Never held
+    /// with another lock.
+    pub fn update_templates<R>(
+        &self,
+        f: impl FnOnce(&mut TemplatesFile) -> Result<R, String>,
+    ) -> Result<R, String> {
+        let mut templates = self.templates();
+        let mut next = templates.clone();
+        let result = f(&mut next)?;
+        if next == *templates {
+            return Ok(result);
+        }
+        if let Err(e) = self.store.write(TEMPLATES_FILE, &next) {
+            tracing::error!("cannot save {TEMPLATES_FILE}: {e}");
+            return Err("The change could not be saved.".to_owned());
+        }
+        *templates = next;
+        Ok(result)
+    }
+
+    /// Makes the next occurrence of every repeating event that has ended; returns their ids.
+    pub fn repeat_due(&self) -> Vec<String> {
+        let now = self.now_ms();
+        if !self.events().repeat_pending(now) {
+            return Vec::new();
+        }
+        let made = self
+            .update_events(|file| file.repeat_due(now))
+            .unwrap_or_else(|e| {
+                tracing::error!("cannot make the next occurrence of a repeating event: {e}");
+                Vec::new()
+            });
+        if !made.is_empty() {
+            tracing::info!("made {} next occurrences of repeating events", made.len());
+        }
+        made
+    }
+
+    /// Deletes the events that ended `ended_event_days` or more ago, with all their data. A
+    /// repeating event gets its next occurrence first, so a long stop does not end its series.
     pub fn clear_ended(&self) -> Vec<String> {
+        self.repeat_due();
         let now = self.now_ms();
         let days = self.config.ended_event_days;
         let keep = i64::from(days) * crate::clock::DAY_MS;
@@ -1128,14 +1185,18 @@ impl Relay {
             .update_events(|file| Ok(file.clear_ended(now, keep)))
             .unwrap_or_default();
         if !gone.is_empty() {
-            tracing::info!("cleared {} events that ended {days} or more days ago", gone.len());
+            tracing::info!(
+                "cleared {} events that ended {days} or more days ago",
+                gone.len()
+            );
         }
         gone
     }
 
-    /// Ages ship cards, ends connections whose binding is over, and ends streams that may no
-    /// longer be open.
+    /// Makes due occurrences of repeating events, ages ship cards, ends connections whose
+    /// binding is over, and ends streams that may no longer be open.
     pub fn tick(&self) {
+        self.repeat_due();
         self.check_watchers();
         let (left, dropped) = self.fleet().tick(self.now_ms());
         self.metrics

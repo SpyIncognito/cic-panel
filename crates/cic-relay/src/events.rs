@@ -8,6 +8,10 @@
 //! on units; a captain, squad commander or squadron commander must sit in the unit they lead,
 //! and losing the seat leaves the role unfilled.
 //!
+//! An event is scheduled (a start and a length) or always on (no end, never cleared, members
+//! land in its Org squad when they join). A scheduled event may repeat: when it ends, the next
+//! occurrence is made from its [`Plan`], and only that one exists ahead.
+//!
 //! Pure data and rules: the caller passes the time and the acting user, and saves the file.
 
 use std::collections::BTreeSet;
@@ -33,6 +37,15 @@ pub const MAX_MEMBERS: usize = 2000;
 /// How long an event is expected to run, from its start.
 pub const LENGTH_HOURS: std::ops::RangeInclusive<u32> = 1..=24;
 pub const DEFAULT_LENGTH_HOURS: u32 = 3;
+/// Days between occurrences of a repeating event.
+pub const REPEAT_DAYS: std::ops::RangeInclusive<u32> = 1..=90;
+/// How many times a repeating event that ends runs, the first included.
+pub const REPEAT_TIMES: std::ops::RangeInclusive<u32> = 2..=100;
+/// The name of the ground force and squad an always-on event is made with.
+pub const ORG_UNIT: &str = "Org";
+/// How far ahead an always-on event says it ends, renewed each time it is asked, so clients
+/// that expect an end see one that never comes.
+pub const ALWAYS_ON_AHEAD_MS: i64 = 365 * DAY_MS;
 
 fn length_problem() -> String {
     format!(
@@ -344,6 +357,127 @@ pub struct Event {
     pub created_ms: i64,
     #[serde(default)]
     pub next_id: u32,
+    /// Has no end and is never cleared; members join and leave at any time.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub always_on: bool,
+    /// Where members of an always-on event land when they join.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join_unit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repeat: Option<Repeat>,
+}
+
+fn is_false(b: &bool) -> bool {
+    !b
+}
+
+/// How an event repeats. Only the current occurrence carries it: when that one ends, the next
+/// is made and the repeat moves to it, so at most one future occurrence exists.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Repeat {
+    pub every_days: u32,
+    /// Occurrences in all, the first included; `None` repeats until stopped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub times: Option<u32>,
+    /// Which occurrence this event is, from 1.
+    pub nth: u32,
+    /// Members, seats, leads and the admiral carry over to the next occurrence.
+    #[serde(default)]
+    pub keep_members: bool,
+    /// The admin who set it, recorded as who added carried-over members.
+    pub by: String,
+}
+
+impl Repeat {
+    pub fn problems(&self) -> Vec<String> {
+        let mut p = Vec::new();
+        if !REPEAT_DAYS.contains(&self.every_days) {
+            p.push(format!(
+                "An event repeats every {} to {} days.",
+                REPEAT_DAYS.start(),
+                REPEAT_DAYS.end()
+            ));
+        }
+        if self.times.is_some_and(|t| !REPEAT_TIMES.contains(&t)) {
+            p.push(format!(
+                "A repeat that ends runs {} to {} times.",
+                REPEAT_TIMES.start(),
+                REPEAT_TIMES.end()
+            ));
+        }
+        p
+    }
+
+    /// "every week, 2 of 5" and the like, for people.
+    pub fn text(&self) -> String {
+        let every = match self.every_days {
+            1 => "every day".to_owned(),
+            7 => "every week".to_owned(),
+            14 => "every 2 weeks".to_owned(),
+            n => format!("every {n} days"),
+        };
+        match self.times {
+            Some(t) => format!("{every}, occurrence {} of {t}", self.nth),
+            None => format!("{every}, occurrence {}, no end", self.nth),
+        }
+    }
+}
+
+/// What carries from an event to a new one made from it (a template or the next occurrence):
+/// its units, and only if asked its members, seats, leads and admiral. Codes and bans never
+/// carry.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Plan {
+    #[serde(default)]
+    pub units: Vec<Unit>,
+    #[serde(default)]
+    pub members: Vec<Member>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub admiral: Option<String>,
+    #[serde(default)]
+    pub next_id: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join_unit: Option<String>,
+}
+
+impl Plan {
+    /// Takes a deleted account out, with every role it held.
+    pub fn drop_user(&mut self, user: &str) {
+        let mut ev = self.event_shell();
+        ev.drop_member(user);
+        *self = Plan {
+            units: ev.units,
+            members: ev.members,
+            admiral: ev.admiral,
+            next_id: ev.next_id,
+            join_unit: ev.join_unit,
+        };
+    }
+
+    fn event_shell(&self) -> Event {
+        Event {
+            id: String::new(),
+            name: String::new(),
+            description: String::new(),
+            start_ms: 0,
+            length_hours: DEFAULT_LENGTH_HOURS,
+            old_end_ms: None,
+            state: EventState::Draft,
+            listed: false,
+            admiral: self.admiral.clone(),
+            units: self.units.clone(),
+            members: self.members.clone(),
+            bans: Vec::new(),
+            code: Codes::default(),
+            created_ms: 0,
+            next_id: self.next_id,
+            always_on: false,
+            join_unit: self.join_unit.clone(),
+            repeat: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -436,9 +570,71 @@ fn name_ok(name: &str) -> Result<String, String> {
 const NOT_YOURS: &str = "That is outside the units you command.";
 
 impl Event {
-    /// When the event is expected to end: the start plus its length.
+    /// When the event is expected to end: the start plus its length. An always-on event has
+    /// no end; see [`Event::reported_end_ms`].
     pub fn end_ms(&self) -> i64 {
         self.start_ms + i64::from(self.length_hours) * HOUR_MS
+    }
+
+    /// The end shown to clients that expect one: for an always-on event, a year from `now_ms`.
+    pub fn reported_end_ms(&self, now_ms: i64) -> i64 {
+        if self.always_on {
+            now_ms + ALWAYS_ON_AHEAD_MS
+        } else {
+            self.end_ms()
+        }
+    }
+
+    /// Whether the event has ended by `now_ms`; an always-on event never does.
+    pub fn ended(&self, now_ms: i64) -> bool {
+        !self.always_on && now_ms >= self.end_ms()
+    }
+
+    /// This event's units, and with `keep_members` its people and their places, for a new
+    /// event made from it.
+    pub fn plan(&self, keep_members: bool) -> Plan {
+        let mut copy = self.clone();
+        if !keep_members {
+            copy.members.clear();
+            copy.admiral = None;
+        }
+        copy.tidy();
+        Plan {
+            units: copy.units,
+            members: copy.members,
+            admiral: copy.admiral,
+            next_id: copy.next_id,
+            join_unit: copy.join_unit,
+        }
+    }
+
+    /// Sets or stops the repeat; only a server admin does this, and not on an always-on event.
+    pub fn set_repeat(&mut self, actor: Actor, repeat: Option<Repeat>) -> Done {
+        if !actor.admin {
+            return Err("Only an admin sets an event to repeat.".to_owned());
+        }
+        let Some(repeat) = repeat else {
+            return Ok(if self.repeat.take().is_some() {
+                "The event no longer repeats.".to_owned()
+            } else {
+                "The event does not repeat.".to_owned()
+            });
+        };
+        if self.always_on {
+            return Err("An always-on event does not repeat.".to_owned());
+        }
+        let problems = repeat.problems();
+        if !problems.is_empty() {
+            return Err(problems.join(" "));
+        }
+        let nth = self.repeat.as_ref().map_or(1, |r| r.nth);
+        if repeat.times.is_some_and(|t| t < nth) {
+            return Err(format!(
+                "This is already occurrence {nth}; choose at least {nth} times."
+            ));
+        }
+        self.repeat = Some(Repeat { nth, ..repeat });
+        Ok("Repeat saved. The next occurrence is made when this one ends.".to_owned())
     }
 
     pub fn member(&self, user: &str) -> Option<&Member> {
@@ -1055,6 +1251,16 @@ impl Event {
             joined_ms: now_ms,
             via,
         });
+        let join_unit = self
+            .join_unit
+            .clone()
+            .filter(|u| self.always_on && self.unit(u).is_some());
+        if unit.is_none()
+            && let Some(unit) = join_unit
+        {
+            self.choose(user, &unit, handle)?;
+            return Ok("Joined. Leave at any time.".to_owned());
+        }
         match unit {
             Some(unit) => self
                 .choose(user, unit, handle)
@@ -1197,18 +1403,130 @@ impl EventsFile {
         self.events.iter_mut().find(|e| e.id == id)
     }
 
+    fn new_id(&self) -> Result<String, String> {
+        loop {
+            let id =
+                format!("e-{}", token::code(2).map_err(|e| e.to_string())?).to_ascii_lowercase();
+            if self.get(&id).is_none() {
+                return Ok(id);
+            }
+        }
+    }
+
+    /// A new event from `details` with the units (and perhaps people) of `plan`, in `state`.
+    pub fn create_from(
+        &mut self,
+        details: &EventDetails,
+        plan: &Plan,
+        state: EventState,
+        now_ms: i64,
+    ) -> Result<String, String> {
+        let id = self.create(details, now_ms)?;
+        let ev = self.get_mut(&id).ok_or("No such event.")?;
+        ev.units.clone_from(&plan.units);
+        ev.members.clone_from(&plan.members);
+        for m in &mut ev.members {
+            m.joined_ms = now_ms;
+        }
+        ev.admiral.clone_from(&plan.admiral);
+        ev.next_id = plan.next_id;
+        ev.join_unit.clone_from(&plan.join_unit);
+        ev.state = state;
+        ev.tidy();
+        Ok(id)
+    }
+
+    /// A new always-on event, open at once, with a ground force and squad named
+    /// [`ORG_UNIT`] that members land in when they join.
+    pub fn create_always_on(
+        &mut self,
+        actor: Actor,
+        name: &str,
+        description: &str,
+        listed: bool,
+        now_ms: i64,
+    ) -> Result<String, String> {
+        let details = EventDetails {
+            name: name.to_owned(),
+            description: description.to_owned(),
+            start_ms: now_ms,
+            length_hours: DEFAULT_LENGTH_HOURS,
+            listed,
+        };
+        let id = self.create(&details, now_ms)?;
+        let ev = self.get_mut(&id).ok_or("No such event.")?;
+        ev.always_on = true;
+        ev.state = EventState::Open;
+        let ground = ev.add_unit(actor, UnitKind::Ground, ORG_UNIT, None)?;
+        ev.join_unit = Some(ev.add_unit(actor, UnitKind::Squad, ORG_UNIT, Some(&ground))?);
+        Ok(id)
+    }
+
+    /// Makes the next occurrence of every repeating event that has ended: at its start plus
+    /// the period, open, with the same structure, and the repeat moved onto it. Occurrences
+    /// whose time passed while the relay was down are skipped but counted. Returns the new ids.
+    pub fn repeat_due(&mut self, now_ms: i64) -> Result<Vec<String>, String> {
+        let due: Vec<String> = self
+            .events
+            .iter()
+            .filter(|e| e.repeat.is_some() && e.ended(now_ms))
+            .map(|e| e.id.clone())
+            .collect();
+        let mut made = Vec::new();
+        for id in due {
+            let Some(ev) = self.get_mut(&id) else {
+                continue;
+            };
+            let Some(repeat) = ev.repeat.take() else {
+                continue;
+            };
+            let ev = ev.clone();
+            let period = i64::from(repeat.every_days) * DAY_MS;
+            let length = i64::from(ev.length_hours) * HOUR_MS;
+            let mut start = ev.start_ms + period;
+            let mut nth = repeat.nth + 1;
+            while start + length <= now_ms {
+                start += period;
+                nth += 1;
+            }
+            if repeat.times.is_some_and(|t| nth > t) {
+                continue;
+            }
+            let mut plan = ev.plan(repeat.keep_members);
+            for m in &mut plan.members {
+                m.via = JoinVia::Added {
+                    by: repeat.by.clone(),
+                };
+            }
+            let details = EventDetails {
+                name: ev.name.clone(),
+                description: ev.description.clone(),
+                start_ms: start,
+                length_hours: ev.length_hours,
+                listed: ev.listed,
+            };
+            let next = self.create_from(&details, &plan, EventState::Open, now_ms)?;
+            if let Some(n) = self.get_mut(&next) {
+                n.repeat = Some(Repeat { nth, ..repeat });
+            }
+            made.push(next);
+        }
+        Ok(made)
+    }
+
+    /// Whether any repeating event has ended, so [`EventsFile::repeat_due`] has work.
+    pub fn repeat_pending(&self, now_ms: i64) -> bool {
+        self.events
+            .iter()
+            .any(|e| e.repeat.is_some() && e.ended(now_ms))
+    }
+
     pub fn create(&mut self, details: &EventDetails, now_ms: i64) -> Result<String, String> {
         let problems = details.problems();
         if !problems.is_empty() {
             return Err(problems.join(" "));
         }
-        let id = loop {
-            let id =
-                format!("e-{}", token::code(2).map_err(|e| e.to_string())?).to_ascii_lowercase();
-            if self.get(&id).is_none() {
-                break id;
-            }
-        };
+        let id = self.new_id()?;
         self.events.push(Event {
             id: id.clone(),
             name: details.name.trim().to_owned(),
@@ -1225,6 +1543,9 @@ impl EventsFile {
             code: Codes::default(),
             created_ms: now_ms,
             next_id: 0,
+            always_on: false,
+            join_unit: None,
+            repeat: None,
         });
         Ok(id)
     }
@@ -1250,15 +1571,17 @@ impl EventsFile {
         }
     }
 
-    /// Deletes every event that ended `keep_ms` or more ago; returns their ids.
+    /// Deletes every event that ended `keep_ms` or more ago; returns their ids. Always-on
+    /// events never end.
     pub fn clear_ended(&mut self, now_ms: i64, keep_ms: i64) -> Vec<String> {
+        let expired = |e: &Event| !e.always_on && now_ms - e.end_ms() >= keep_ms;
         let gone: Vec<String> = self
             .events
             .iter()
-            .filter(|e| now_ms - e.end_ms() >= keep_ms)
+            .filter(|e| expired(e))
             .map(|e| e.id.clone())
             .collect();
-        self.events.retain(|e| now_ms - e.end_ms() < keep_ms);
+        self.events.retain(|e| !expired(e));
         gone
     }
 
@@ -1822,9 +2145,203 @@ mod tests {
         let mut f = EventsFile::default();
         let id = f.create(&details(), 0).unwrap();
         let end = 3 * HOUR_MS;
-        assert!(f.clear_ended(end + KEEP_AFTER_END_MS - 1, KEEP_AFTER_END_MS).is_empty());
-        assert_eq!(f.clear_ended(end + KEEP_AFTER_END_MS, KEEP_AFTER_END_MS), [id]);
+        assert!(
+            f.clear_ended(end + KEEP_AFTER_END_MS - 1, KEEP_AFTER_END_MS)
+                .is_empty()
+        );
+        assert_eq!(
+            f.clear_ended(end + KEEP_AFTER_END_MS, KEEP_AFTER_END_MS),
+            [id]
+        );
         assert!(f.events.is_empty());
+    }
+
+    #[test]
+    fn always_on_events_are_never_cleared_and_take_joiners_into_org() {
+        let mut f = EventsFile::default();
+        let id = f.create_always_on(ADMIN, "Hangout", "", true, 0).unwrap();
+        let scheduled = f.create(&details(), 0).unwrap();
+        let ev = f.get_mut(&id).unwrap();
+        assert_eq!(ev.state, EventState::Open);
+        let squad = ev.join_unit.clone().unwrap();
+        assert_eq!(ev.unit(&squad).unwrap().kind, UnitKind::Squad);
+        assert_eq!(ev.unit(&squad).unwrap().name, ORG_UNIT);
+        ev.sign_up("a", None, JoinVia::List, "a", 5).unwrap();
+        assert_eq!(
+            ev.member("a").unwrap().unit.as_deref(),
+            Some(squad.as_str())
+        );
+        assert_eq!(ev.member("a").unwrap().seat, Some(Seat::Soldier));
+        assert!(ev.drop_member("a"));
+        assert!(!ev.ended(i64::MAX / 2));
+        assert_eq!(ev.reported_end_ms(1000), 1000 + ALWAYS_ON_AHEAD_MS);
+        assert!(
+            ev.set_repeat(
+                ADMIN,
+                Some(Repeat {
+                    every_days: 7,
+                    times: None,
+                    nth: 1,
+                    keep_members: false,
+                    by: "admin".to_owned(),
+                })
+            )
+            .is_err()
+        );
+        let far = 1000 * DAY_MS;
+        assert_eq!(f.clear_ended(far, KEEP_AFTER_END_MS), [scheduled]);
+        assert!(f.get(&id).is_some());
+    }
+
+    #[test]
+    fn an_events_file_from_before_these_features_loads() {
+        let mut v = serde_json::to_value(open_event()).unwrap();
+        let o = v.as_object_mut().unwrap();
+        for k in ["alwaysOn", "joinUnit", "repeat"] {
+            assert!(o.remove(k).is_none(), "{k} is not written when unset");
+        }
+        let raw = serde_json::json!({ "schemaVersion": SCHEMA_VERSION, "events": [v] });
+        let f: EventsFile = serde_json::from_value(raw).unwrap();
+        let ev = &f.events[0];
+        assert!(!ev.always_on && ev.join_unit.is_none() && ev.repeat.is_none());
+    }
+
+    fn weekly(times: Option<u32>, keep_members: bool) -> Repeat {
+        Repeat {
+            every_days: 7,
+            times,
+            nth: 1,
+            keep_members,
+            by: "admin".to_owned(),
+        }
+    }
+
+    #[test]
+    fn a_repeat_makes_the_next_occurrence_when_this_one_ends() {
+        let mut o = op();
+        o.ev.rotate_code(ADMIN, 0).unwrap();
+        o.ev.remove(ADMIN, "loose", true, 0).unwrap();
+        assert!(
+            o.ev.set_repeat(as_user("adm"), Some(weekly(None, false)))
+                .is_err()
+        );
+        o.ev.set_repeat(ADMIN, Some(weekly(None, false))).unwrap();
+        let first = o.ev.id.clone();
+        let mut f = EventsFile {
+            events: vec![o.ev],
+            ..EventsFile::default()
+        };
+        let end = 3 * HOUR_MS;
+        assert!(!f.repeat_pending(end - 1));
+        assert!(f.repeat_due(end - 1).unwrap().is_empty());
+        let made = f.repeat_due(end).unwrap();
+        assert_eq!(made.len(), 1);
+        // Only one future occurrence: nothing more until the next one ends.
+        assert!(f.repeat_due(end + HOUR_MS).unwrap().is_empty());
+        assert_eq!(f.get(&first).unwrap().repeat, None);
+        let next = f.get(&made[0]).unwrap();
+        assert_eq!(next.start_ms, 7 * DAY_MS);
+        assert_eq!(next.state, EventState::Open);
+        assert_eq!(next.repeat.as_ref().unwrap().nth, 2);
+        // The units without people: a squadron's ships go with their pilots.
+        assert_eq!(next.units.len(), 6);
+        assert!(next.units.iter().all(|u| u.lead.is_none()));
+        assert!(next.members.is_empty() && next.admiral.is_none());
+        assert!(next.code.generations.is_empty() && next.bans.is_empty());
+        assert_eq!((next.name.as_str(), next.length_hours), ("Op One", 3));
+
+        // The first occurrence is cleared as usual; the series goes on.
+        assert_eq!(
+            f.clear_ended(end + KEEP_AFTER_END_MS, KEEP_AFTER_END_MS),
+            [first]
+        );
+        let second = made[0].clone();
+        let made = f.repeat_due(7 * DAY_MS + end).unwrap();
+        assert_eq!(f.get(&made[0]).unwrap().start_ms, 14 * DAY_MS);
+        assert_eq!(f.get(&second).unwrap().repeat, None);
+    }
+
+    #[test]
+    fn a_repeat_keeps_members_only_when_asked_and_stops_after_its_times() {
+        let mut o = op();
+        o.ev.set_repeat(ADMIN, Some(weekly(Some(2), true))).unwrap();
+        let mut f = EventsFile {
+            events: vec![o.ev.clone()],
+            ..EventsFile::default()
+        };
+        let made = f.repeat_due(3 * HOUR_MS).unwrap();
+        let next = f.get(&made[0]).unwrap();
+        assert_eq!(next.members.len(), o.ev.members.len());
+        assert_eq!(next.admiral.as_deref(), Some("adm"));
+        assert_eq!(next.top_role("sc"), Some(Role::SquadronCommander));
+        assert_eq!(next.units.len(), o.ev.units.len());
+        assert!(next.members.iter().all(|m| m.via
+            == JoinVia::Added {
+                by: "admin".to_owned()
+            }));
+        assert_eq!(
+            next.repeat.as_ref().unwrap().text(),
+            "every week, occurrence 2 of 2"
+        );
+        // The second of two is the last.
+        assert!(f.repeat_due(7 * DAY_MS + 3 * HOUR_MS).unwrap().is_empty());
+        assert!(f.events.iter().all(|e| e.repeat.is_none()));
+    }
+
+    #[test]
+    fn missed_occurrences_are_skipped_and_counted() {
+        let mut ev = open_event();
+        ev.set_repeat(
+            ADMIN,
+            Some(Repeat {
+                every_days: 1,
+                times: Some(10),
+                ..weekly(None, false)
+            }),
+        )
+        .unwrap();
+        let mut f = EventsFile {
+            events: vec![ev],
+            ..EventsFile::default()
+        };
+        // Down for three and a half days: the next is the one still to come.
+        let made = f.repeat_due(3 * DAY_MS + 12 * HOUR_MS).unwrap();
+        let next = f.get(&made[0]).unwrap();
+        assert_eq!(next.start_ms, 4 * DAY_MS);
+        assert_eq!(next.repeat.as_ref().unwrap().nth, 5);
+        // Past the last of ten: no more.
+        let mut f2 = f.clone();
+        assert!(f2.repeat_due(30 * DAY_MS).unwrap().is_empty());
+    }
+
+    #[test]
+    fn repeat_settings_are_checked_and_can_be_stopped() {
+        let mut ev = open_event();
+        for bad in [0, 91] {
+            let r = Repeat {
+                every_days: bad,
+                ..weekly(None, false)
+            };
+            assert!(ev.set_repeat(ADMIN, Some(r)).is_err());
+        }
+        for bad in [1, 101] {
+            assert!(
+                ev.set_repeat(ADMIN, Some(weekly(Some(bad), false)))
+                    .is_err()
+            );
+        }
+        ev.set_repeat(ADMIN, Some(weekly(Some(3), false))).unwrap();
+        ev.repeat.as_mut().unwrap().nth = 3;
+        assert!(ev.set_repeat(ADMIN, Some(weekly(Some(2), false))).is_err());
+        ev.set_repeat(ADMIN, Some(weekly(None, false))).unwrap();
+        assert_eq!(ev.repeat.as_ref().unwrap().nth, 3, "kept when changed");
+        ev.set_repeat(ADMIN, None).unwrap();
+        assert!(ev.repeat.is_none());
+        let mut f = EventsFile {
+            events: vec![ev],
+            ..EventsFile::default()
+        };
+        assert!(f.repeat_due(100 * DAY_MS).unwrap().is_empty());
     }
 
     #[test]

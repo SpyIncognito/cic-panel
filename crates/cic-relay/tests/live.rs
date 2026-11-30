@@ -1223,3 +1223,34 @@ async fn a_version_1_layouts_file_loads_and_is_served_as_version_3() {
     assert_eq!(on_disk["schemaVersion"], 1);
     assert_eq!(on_disk["layouts"][0]["layout"]["schemaVersion"], 3);
 }
+
+#[tokio::test]
+async fn an_always_on_event_reports_its_creation_and_a_rolling_end() {
+    let server = start().await;
+    let created = server.relay.now_ms();
+    let event = server
+        .relay
+        .update_events(|file| file.create_always_on(ADMIN, "Hangout", "", true, created))
+        .unwrap();
+    let user = server.user("pilot");
+    let handle = server.handle(&user);
+    server.edit(&event, |ev| {
+        ev.sign_up(
+            &user,
+            None,
+            cic_relay::events::JoinVia::List,
+            &handle,
+            created,
+        )
+    });
+    server.relay.clock.advance(400 * cic_relay::clock::DAY_MS);
+    let cookie = session(&server, &user);
+    let mut s = open(&server, &event, &cookie).await;
+    let now = server.relay.now_ms();
+    let snap = s.snapshot().await;
+    assert_eq!(snap["event"]["alwaysOn"], json!(true));
+    assert_eq!(snap["event"]["startMs"], json!(created));
+    let end = snap["event"]["endMs"].as_i64().unwrap();
+    let ahead = cic_relay::events::ALWAYS_ON_AHEAD_MS;
+    assert!(end >= now + ahead && end < now + ahead + 60_000, "{end}");
+}

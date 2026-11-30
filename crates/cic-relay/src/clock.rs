@@ -32,7 +32,8 @@ impl Clock {
 
     /// Puts this clock at `at_ms`, for tests whose data carry fixed dates.
     pub fn set(&self, at_ms: i64) {
-        self.offset_ms.store(at_ms.saturating_sub(now_ms()), Ordering::Relaxed);
+        self.offset_ms
+            .store(at_ms.saturating_sub(now_ms()), Ordering::Relaxed);
     }
 }
 

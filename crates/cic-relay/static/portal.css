@@ -195,9 +195,9 @@ dl.facts dd { margin: 0; }
 
 @media (max-width: 900px) {
   header.top { flex-wrap: wrap; gap: .6rem 1rem; padding: .6rem 1rem; }
-  nav { order: 3; flex-basis: 100%; }
+  nav { order: 3; flex-basis: 100%; flex-wrap: wrap; }
   main { padding: 1rem; }
-  .cols { flex-direction: column; }
+  .cols { flex-direction: column; align-items: stretch; }
   .cols .side { width: 100%; }
   .grid2 { grid-template-columns: 1fr; }
   .admiral form { width: 100%; }
@@ -237,3 +237,4 @@ details.inline[open] form { margin-top: .4rem; }
 @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
 .list td.mono { white-space: nowrap; }
 .btn:disabled, .btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--line); }
+.badge.always { color: var(--green); border-color: rgba(60, 207, 142, .5); }

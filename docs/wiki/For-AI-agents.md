@@ -102,11 +102,14 @@ Full table: [Hosting and deployment](Hosting-and-deployment.md#environment-varia
 | `users.json` | Accounts (argon2id hashes), how each came in, time settings, reset code digests, Hardpoint connection state, CIC sign-up codes |
 | `events.json` | Events, units, roles, members, bans and event codes, by user id |
 | `layouts.json` | Live board layouts: ids and positions, no card data |
+| `templates.json` | Event templates: details, units and seats; members, leads and the admiral by user id only when kept. No codes or bans |
 | `tls/` | The self-signed certificate, when none is given |
 
 `backup_dir` (`/backups`): `cic-backup-<UTC time>.json`, a copy of every JSON data file. Sessions,
 the setup code and live cards are in memory only. Event data is deleted 7 days after the event's
-end (`ended_event_days`).
+end (`ended_event_days`); always-on events have no end and are never deleted by themselves.
+`events.json` stays at schema version 2: `alwaysOn`, `joinUnit` and `repeat` are optional fields,
+and a file without them loads as before. There are no new settings.
 
 ## APIs and protocols
 
@@ -130,6 +133,17 @@ end (`ended_event_days`).
   default) on 24 columns; a unit object may hold `children` on its own grid. At most 100 objects
   in 64 KiB, labels up to 40 characters; units holding objects nest at most 2 deep, other objects 3.
   Versions 1 and 2 are accepted and stored as 3.
+- **Event kinds:** scheduled (start and length) or always on (no end, open from creation, members
+  join and leave from the events list into an `Org` squad). The Live board snapshot's `event`
+  carries `alwaysOn`; for an always-on event `startMs` is its creation and `endMs` a year from
+  the snapshot, renewed on every snapshot. The fleet port sends no times, so Hardpoint needs no
+  change.
+- **Repeats:** a scheduled event may carry a repeat (every 1 to 90 days, 2 to 100 times or
+  without end). The relay makes the next occurrence when the current one ends, checked every
+  second and at start; only one future occurrence exists.
+- **Templates:** `GET /templates` (admins) lists them; `POST /templates` with `op` `create`
+  (`template`, `start`), `rename` (`template`, `name`) or `delete` (`template`). Saving is
+  `POST /events/<id>` with `op=template_save`, `template_name` and optional `keep_members`.
 - **Times:** stored as UTC milliseconds, shown in each user's zone. Pages carry
   `<time datetime>`, written out by `portal.js` in the chosen or browser zone. The tz database is
   built in (`jiff`), so the container needs no `tzdata`. Without the script, times show in the

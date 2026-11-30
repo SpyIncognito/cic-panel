@@ -127,11 +127,15 @@ The `/data` volume holds:
 | `users.json` | Accounts (argon2id password hashes), how each came in, time settings, reset code digests, Hardpoint connection state, the CIC sign-up codes |
 | `events.json` | Events, units, roles, members, bans and event codes, all by user id |
 | `layouts.json` | Live board layouts: positions and ids, no card data |
+| `templates.json` | Event templates: details, units and seats, and members only when an admin kept them |
 | `tls/` | The self-signed certificate, when you gave none |
 
 `layouts.json` is written only when a layout is saved; a layout goes with its event, its account,
-or its member leaving the event. Events are deleted outright 7 days after their end (start plus
-length), checked at start and hourly. An event saved with an end from before lengths loads with
+or its member leaving the event. `templates.json` is written only when a template is saved,
+renamed or deleted, and loses an account when the account is deleted. Events are deleted outright
+7 days after their end (start plus length), checked at start and hourly; always-on events are
+never deleted by themselves. A repeating event gets its next occurrence when the current one
+ends, checked every second and at start, so a series survives a long stop. An event saved with an end from before lengths loads with
 the length rounded up to whole hours (1 to 24; 3 with no end), and keeps its old end in the file,
 unused.
 

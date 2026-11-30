@@ -12,6 +12,7 @@ operator's job, and the defaults stay strict whichever way you deploy.
 | Sign-up codes | `users.json`, `events.json` | The CIC sign-up code and event codes (60 bits each), in plain text so an admin can show them again |
 | Events | `events.json` | Events, units, roles, members and bans, all by user id |
 | Live board layouts | `layouts.json` | Object ids, kinds, positions and labels only |
+| Event templates | `templates.json` | Details, units and seats; members, leads and the admiral by user id only when the admin kept them |
 | Server identity | `identity.key` | The secret key Hardpoint pins. Not in backups |
 
 Not kept:
@@ -22,7 +23,9 @@ Not kept:
 - **Sessions and the first-admin setup code** live in memory only. A restart signs everyone out.
 
 **Event data is deleted 7 days after the event ends** (its start plus its length; the host can
-set 1 to 365 days with `CIC_ENDED_EVENT_DAYS`), checked at start and every hour.
+set 1 to 365 days with `CIC_ENDED_EVENT_DAYS`), checked at start and every hour. An always-on
+event has no end: it keeps its members and units, never who flew when, until an admin deletes
+it.
 
 Even the cards only carry what each player chose to send. That choice is made in Hardpoint,
 field by field, before anything leaves the player's PC, so CIC never receives a field the player
