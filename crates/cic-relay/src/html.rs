@@ -576,10 +576,13 @@ pub fn home(v: &HomeView) -> String {
     let all = if v.me.admin {
         let mut rows = String::new();
         for e in &sorted {
+            let count = |n: usize, one: &str, many: &str| {
+                format!("{n} {}", if n == 1 { one } else { many })
+            };
             let counts = format!(
-                r#"{} members &middot; {} units"#,
-                e.members.len(),
-                e.units.len()
+                "{} &middot; {}",
+                count(e.members.len(), "member", "members"),
+                count(e.units.len(), "unit", "units")
             );
             rows.push_str(&event_row(e, &counts, t));
         }

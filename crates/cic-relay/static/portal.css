@@ -195,9 +195,9 @@ dl.facts dd { margin: 0; }
 
 @media (max-width: 900px) {
   header.top { flex-wrap: wrap; gap: .6rem 1rem; padding: .6rem 1rem; }
-  nav { order: 3; flex-basis: 100%; }
+  nav { order: 3; flex-basis: 100%; flex-wrap: wrap; }
   main { padding: 1rem; }
-  .cols { flex-direction: column; }
+  .cols { flex-direction: column; align-items: stretch; }
   .cols .side { width: 100%; }
   .grid2 { grid-template-columns: 1fr; }
   .admiral form { width: 100%; }
