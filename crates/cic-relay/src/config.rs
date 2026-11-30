@@ -795,11 +795,7 @@ backup_dir = "data/backups"
     #[test]
     fn the_days_ended_events_are_kept_are_set_by_variable_and_checked() {
         assert_eq!(with_env("", CONTAINER).unwrap().ended_event_days, 7);
-        let c = with_env(
-            "",
-            &[CONTAINER, &[("CIC_ENDED_EVENT_DAYS", "30")]].concat(),
-        )
-        .unwrap();
+        let c = with_env("", &[CONTAINER, &[("CIC_ENDED_EVENT_DAYS", "30")]].concat()).unwrap();
         assert_eq!(c.ended_event_days, 30);
         for bad in ["0", "366"] {
             let p = env_problems("", &[CONTAINER, &[("CIC_ENDED_EVENT_DAYS", bad)]].concat());
